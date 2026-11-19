@@ -51,7 +51,9 @@ The toolkit includes Figma, Adobe Illustrator, Photoshop, Canva, Blender, and To
 - **Control panel:** A panel with service shortcuts and consultation entry points, with keyboard accessibility, including closing with `Esc`.
 - **Silent by design:** No intrusive sound effects.
 
-Stability work in this codebase covers the command palette, project planner, custom cursor, navigation, server handling, rate limiting, and email rendering.
+- **Command palette:** Press ⌘K / Ctrl+K to jump between sections and the about page.
+- **Project planner:** A multi-step “Start a project” flow covering scope, deliverables, budget, and timeline, submitted through the consultation API.
+- **Custom cursor:** A contextual cursor that adapts across interactive elements.
 
 ## Tech Stack
 
@@ -131,10 +133,11 @@ cp .env.example .env
 | --- | --- |
 | `CONSULTATION_RECEIVER` | Destination email for consultation submissions |
 | `RESEND_API_KEY` | Required in production — Resend API key for live email delivery (without it, consultation submissions are rejected in production) |
+| `EMAIL_API_KEY` | Fallback for `RESEND_API_KEY` — used as the email API key when `RESEND_API_KEY` is not set |
 | `EMAIL_FROM` | Sender address for outgoing emails |
 | `PORT` | HTTP port for the production server |
 
-In development without an API key, the server logs the formatted consultation inquiry to the terminal. In production, `RESEND_API_KEY` is required — submissions are rejected with an error instead of a false success when it is not set. Do not commit real API keys or personal email credentials.
+In development without an API key, the server logs the formatted consultation inquiry to the terminal. In production, an email API key (`RESEND_API_KEY`, or `EMAIL_API_KEY` as a fallback) is required — submissions are rejected with an error instead of a false success when neither is set. Do not commit real API keys or personal email credentials.
 
 ## Deployment
 
