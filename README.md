@@ -50,7 +50,6 @@ The toolkit includes Figma, Adobe Illustrator, Photoshop, Canva, Blender, and To
 - **3D presentation:** A Three.js crystal visual with pointer tracking that pauses when scrolled off-screen.
 - **Control panel:** A panel with service shortcuts and consultation entry points, with keyboard accessibility, including closing with `Esc`.
 - **Silent by design:** No intrusive sound effects.
-
 - **Command palette:** Press ⌘K / Ctrl+K to jump between sections and the about page.
 - **Project planner:** A multi-step “Start a project” flow covering scope, deliverables, budget, and timeline, submitted through the consultation API.
 - **Custom cursor:** A contextual cursor that adapts across interactive elements.
@@ -66,7 +65,7 @@ The toolkit includes Figma, Adobe Illustrator, Photoshop, Canva, Blender, and To
 | Backend and delivery | Native Node.js HTTP server (`server.js`), Resend / SMTP dispatch |
 | Typography | Playfair Display, Plus Jakarta Sans, JetBrains Mono |
 | Icons | Lucide React |
-| Hosting and CI | Render Web Service (`render.yaml`), GitHub Actions CI (`ci.yml`) |
+| Hosting and CI | Render Web Service (`render.yaml`), GitHub Actions CI (`ci.yml`) — type check, production build, and consultation API smoke test on Node.js 20 |
 
 ## Project Structure
 
@@ -119,7 +118,7 @@ npm run build
 npm start
 ```
 
-The production server serves the built site and handles `POST /api/consultation`.
+The production server serves the built site and handles `POST /api/consultation`. To preview the production build locally before serving it, run `npm run preview`.
 
 ## Environment Variables
 
@@ -151,6 +150,8 @@ The project includes a Render Blueprint (`render.yaml`) for deployment as a Node
 Build command: `npm install && npm run build`
 
 Start command: `npm start`
+
+Every push to `main` runs the CI workflow, which type-checks the code, builds the production bundle, and smoke-tests the consultation API before the deploy proceeds.
 
 ## Contributing
 
