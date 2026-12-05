@@ -45,7 +45,7 @@ The toolkit includes Figma, Adobe Illustrator, Photoshop, Canva, Blender, and To
 - **Consultation pipeline:** A consultation form that posts to `POST /api/consultation`, with service-specific questions, meeting preferences, and reference links.
 - **Form validation:** Client and server validation for name, email, and phone, with inline guidance, a verified state for valid input, and session state preservation during multi-step forms.
 - **Spam protection:** A honeypot field and IP rate limiting, limited to 5 requests per IP per hour.
-- **Interactive about page:** An 8-step creative process, from Discover to Deliver, and service deep-dives with a four-stage flow: Discover, Explore, Refine, Finalize.
+- **Interactive about page:** An 8-step creative process — Discover, Define, Explore, Design, Refine, Build, Test, Deliver — and service deep-dives with a four-stage flow: Discover, Explore, Refine, Finalize.
 - **Interactive toolkit:** A selector describing what each tool is used for, by service.
 - **3D presentation:** A Three.js crystal visual with pointer tracking that pauses when scrolled off-screen.
 - **Control panel:** A panel with service shortcuts and consultation entry points, with keyboard accessibility, including closing with `Esc`.
@@ -53,6 +53,7 @@ The toolkit includes Figma, Adobe Illustrator, Photoshop, Canva, Blender, and To
 - **Command palette:** Press ⌘K / Ctrl+K to jump between sections and the about page.
 - **Project planner:** A multi-step “Start a project” flow covering scope, deliverables, budget, and timeline, submitted through the consultation API.
 - **Custom cursor:** A contextual cursor that adapts across interactive elements.
+- **Server hardening:** Security headers on every response, and a 1 MB limit on consultation request payloads.
 
 ## Tech Stack
 
@@ -109,7 +110,7 @@ npm install
 npm run dev
 ```
 
-Follow the terminal output for the local development address. The Vite development server includes middleware for `POST /api/consultation`.
+The development server runs at http://localhost:3000. The Vite development server includes middleware for `POST /api/consultation`.
 
 ### Production build and server
 
