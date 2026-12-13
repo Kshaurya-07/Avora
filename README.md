@@ -54,6 +54,7 @@ The toolkit includes Figma, Adobe Illustrator, Photoshop, Canva, Blender, and To
 - **Project planner:** A multi-step “Start a project” flow covering scope, deliverables, budget, and timeline, submitted through the consultation API.
 - **Custom cursor:** A contextual cursor that adapts across interactive elements.
 - **Server hardening:** Security headers on every response, and a 1 MB limit on consultation request payloads.
+- **SPA serving:** The production server falls back to `index.html` for client-side routes (such as `/about`), serves HTML with `no-cache`, and serves built assets with long-lived immutable caching.
 
 ## Tech Stack
 
@@ -63,8 +64,8 @@ The toolkit includes Figma, Adobe Illustrator, Photoshop, Canva, Blender, and To
 | 3D and WebGL | Three.js, @react-three/fiber, @react-three/drei |
 | Styling | Tailwind CSS, PostCSS, Autoprefixer |
 | Motion | Framer Motion, Lenis, Canvas Confetti |
-| Backend and delivery | Native Node.js HTTP server (`server.js`), Resend / SMTP dispatch |
-| Typography | Playfair Display, Plus Jakarta Sans, JetBrains Mono |
+| Backend and delivery | Native Node.js HTTP server (`server.js`), Resend email API |
+| Typography | Syne (display), Playfair Display, Plus Jakarta Sans, JetBrains Mono |
 | Icons | Lucide React |
 | Hosting and CI | Render Web Service (`render.yaml`), GitHub Actions CI (`ci.yml`) — type check, production build, and consultation API smoke test on Node.js 20 |
 
@@ -87,6 +88,10 @@ AVORA/
 │   ├── types/
 │   ├── App.tsx
 │   └── main.tsx
+├── .env.example
+├── index.html
+├── package.json
+├── postcss.config.js
 ├── server.js
 ├── render.yaml
 ├── tailwind.config.js
@@ -136,8 +141,9 @@ cp .env.example .env
 | `EMAIL_API_KEY` | Fallback for `RESEND_API_KEY` — used as the email API key when `RESEND_API_KEY` is not set |
 | `EMAIL_FROM` | Sender address for outgoing emails |
 | `PORT` | HTTP port for the production server |
+| `NODE_ENV` | Set to `production` when deployed (as in `render.yaml`); the log-only email fallback runs only when this is `development` |
 
-In development without an API key, the server logs the formatted consultation inquiry to the terminal. In production, an email API key (`RESEND_API_KEY`, or `EMAIL_API_KEY` as a fallback) is required — submissions are rejected with an error instead of a false success when neither is set. Do not commit real API keys or personal email credentials.
+Without an API key, the server logs the formatted consultation inquiry to the terminal only when `NODE_ENV=development`. In every other environment an email API key (`RESEND_API_KEY`, or `EMAIL_API_KEY` as a fallback) is required — submissions are rejected with a `503` error instead of a false success when neither is set. Do not commit real API keys or personal email credentials.
 
 ## Deployment
 
@@ -152,7 +158,7 @@ Build command: `npm install && npm run build`
 
 Start command: `npm start`
 
-Every push to `main` runs the CI workflow, which type-checks the code, builds the production bundle, and smoke-tests the consultation API before the deploy proceeds.
+Pushes to `main` and pull requests targeting `main` run the CI workflow, which installs dependencies with `npm ci`, type-checks the code, builds the production bundle, and smoke-tests the consultation API on Node.js 20.
 
 ## Contributing
 
