@@ -18,13 +18,16 @@ function consultationApiPlugin() {
             try {
               const payload = JSON.parse(body || '{}');
               const forwarded = req.headers['x-forwarded-for'];
-              const clientIp = (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '') || req.socket?.remoteAddress || '127.0.0.1';
+              const clientIp =
+                (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '') ||
+                req.socket?.remoteAddress ||
+                '127.0.0.1';
               const result = await handleConsultationRequest(payload, clientIp);
 
               res.statusCode = result.success ? 200 : result.status || 400;
               res.setHeader('Content-Type', 'application/json');
               res.end(JSON.stringify(result));
-            } catch (err) {
+            } catch {
               res.statusCode = 400;
               res.setHeader('Content-Type', 'application/json');
               res.end(JSON.stringify({ success: false, error: 'Invalid JSON request payload.' }));
@@ -50,8 +53,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'three-vendor': ['three', '@react-three/fiber', '@react-three/drei'],
-          'motion-vendor': ['framer-motion', 'lenis', 'canvas-confetti'],
+          'three-vendor': ['three'],
+          'motion-vendor': ['framer-motion', 'lenis'],
           'icons-vendor': ['lucide-react'],
         },
       },
