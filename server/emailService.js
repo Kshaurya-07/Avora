@@ -288,10 +288,12 @@ Reply-To: ${email}
   }
 
   // No email API key configured. Simulated (log-only) delivery is for
-  // development only: in any other environment, returning success here
-  // would show the visitor a "success" screen while the lead is never
-  // emailed and only lands in the server log.
-  if (process.env.NODE_ENV !== 'development') {
+  // development and CI only: in any other environment, returning success
+  // here would show the visitor a "success" screen while the lead is
+  // never emailed and only lands in the server log. GitHub Actions sets
+  // CI=true, so the CI smoke test exercises this path without a real key
+  // and without sending real email.
+  if (process.env.NODE_ENV !== 'development' && process.env.CI !== 'true') {
     console.error('[AVORA Email Service Error]: RESEND_API_KEY is not configured; consultation cannot be delivered.');
     return {
       success: false,
