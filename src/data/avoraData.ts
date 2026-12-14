@@ -291,7 +291,7 @@ export const TOOLKIT_INSTRUMENTS: ToolkitInstrument[] = [
     category: "engineering",
     role: "Real-Time 3D Scenes & Shaders",
     implementation:
-      "Custom GPU-accelerated WebGL canvases, lighting, and pointer-reactive spatial geometry at 60 FPS.",
+      "Custom GPU-accelerated WebGL canvases, lighting, and pointer-reactive spatial geometry at 120 FPS.",
     whyAvora:
       "Turns flat web canvases into living 3D experiences.",
   },
@@ -348,9 +348,9 @@ export const ATELIER_PILLARS = [
     id: "engineering",
     num: "03 // Living Digital Code",
     title: "Engineering",
-    desc: "Production React, Next.js, and Three.js WebGL with 60 FPS performance.",
+    desc: "Production React, Next.js, and Three.js WebGL with 120 FPS performance.",
     image: "/images/ribbon-dark.jpg",
-    stat: "60 FPS",
+    stat: "120 FPS",
   },
   {
     id: "direct-atelier",
@@ -553,7 +553,7 @@ export const ABOUT_8_STEPS = [
   { num: "04", label: "DESIGN", title: "Precision Craft", desc: "Executing final Figma systems, vector marks, brand manuals, and apparel tech packs." },
   { num: "05", label: "REFINE", title: "Optical Calibration", desc: "Refining kerning, contrast ratios, layout rhythm, and interactive easing curves." },
   { num: "06", label: "BUILD", title: "Clean Engineering", desc: "Building responsive Next.js, TypeScript, Tailwind CSS, Lenis, and Three.js WebGL code." },
-  { num: "07", label: "TEST", title: "Viewport & FPS QA", desc: "Testing mobile/tablet/desktop viewports, accessibility contrast, and 60 FPS motion budgets." },
+  { num: "07", label: "TEST", title: "Viewport & FPS QA", desc: "Testing mobile/tablet/desktop viewports, accessibility contrast, and 120 FPS motion budgets." },
   { num: "08", label: "DELIVER", title: "Production Handoff", desc: "Deploying live to Vercel alongside native source files and editable Canva Brand Kits." },
 ];
 

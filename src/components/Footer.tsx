@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 import { scrollToSection } from "./LenisProvider";
@@ -16,6 +16,8 @@ export default function Footer({
     offset: ["start end", "end end"],
   });
   const scale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
+
+  const [hoveredLetter, setHoveredLetter] = useState<number | null>(null);
 
   const go = (id: string) => {
     if (currentPath !== "/") {
@@ -141,9 +143,29 @@ export default function Footer({
       <div className="bg-[var(--surface-muted)]">
         <div className="max-w-[1740px] mx-auto px-5 md:px-10 py-12 flex flex-col md:flex-row items-start md:items-end justify-between gap-8">
           <div className="space-y-4">
-            <div className="font-sans font-semibold text-5xl sm:text-7xl lg:text-8xl tracking-[-0.06em] leading-none">
-              <span className="text-[var(--accent)]">Avora</span>
-              <span className="text-[#7e838c]">\Studio</span>
+            <div
+              className="font-sans font-semibold text-6xl sm:text-8xl lg:text-9xl tracking-[-0.06em] leading-none select-none cursor-default"
+              aria-label="Avora Studio"
+              onMouseLeave={() => setHoveredLetter(null)}
+            >
+              {"AVORA".split("").map((letter, i) => {
+                const distance = hoveredLetter === null ? 99 : Math.abs(hoveredLetter - i);
+                const lift = distance === 0 ? -14 : distance === 1 ? -7 : distance === 2 ? -3 : 0;
+                return (
+                  <span
+                    key={i}
+                    onMouseEnter={() => setHoveredLetter(i)}
+                    className="inline-block transition-all duration-300 ease-out"
+                    style={{
+                      transform: `translateY(${lift}px)`,
+                      color: distance === 0 ? "var(--accent)" : "var(--ink)",
+                    }}
+                  >
+                    {letter}
+                  </span>
+                );
+              })}
+              <span className="text-[#7e838c] text-3xl sm:text-5xl lg:text-6xl align-baseline">\Studio</span>
             </div>
             <div className="font-mono text-[11px] uppercase text-[var(--ink-muted)]">
               © 2026 AVORA — Kumar Shaurya. All Rights Reserved. · DESIGNING IDEAS INTO EXPERIENCES.

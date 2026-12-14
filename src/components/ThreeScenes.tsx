@@ -24,7 +24,7 @@ export function HeroShowreel3DCanvas({ className = "" }: { className?: string })
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     container.appendChild(renderer.domElement);
 
     const ambient = new THREE.AmbientLight(0xffffff, 1.3);
@@ -110,9 +110,16 @@ export function HeroShowreel3DCanvas({ className = "" }: { className?: string })
     window.addEventListener("mousemove", onMove, { passive: true });
 
     let rafId = 0;
+    let isVisible = true;
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting; },
+      { rootMargin: "160px" }
+    );
+    visibilityObserver.observe(container);
     const startMs = performance.now();
 
     function animate() {
+      if (!isVisible) { rafId = requestAnimationFrame(animate); return; }
       const t = (performance.now() - startMs) * 0.001;
       group.rotation.y += (pointer.x * 0.32 + Math.sin(t * 0.7) * 0.16 - group.rotation.y) * 0.06;
       group.rotation.x += (-pointer.y * 0.22 + Math.cos(t * 0.5) * 0.08 - group.rotation.x) * 0.06;
@@ -135,6 +142,7 @@ export function HeroShowreel3DCanvas({ className = "" }: { className?: string })
     window.addEventListener("resize", onResize);
 
     return () => {
+      visibilityObserver.disconnect();
       cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("resize", onResize);
@@ -217,9 +225,16 @@ export function HeroAmbientPrismCanvas({ className = "" }: { className?: string 
     window.addEventListener("mousemove", onMove, { passive: true });
 
     let rafId = 0;
+    let isVisible = true;
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting; },
+      { rootMargin: "160px" }
+    );
+    visibilityObserver.observe(container);
     const startMs = performance.now();
 
     function animate() {
+      if (!isVisible) { rafId = requestAnimationFrame(animate); return; }
       const t = (performance.now() - startMs) * 0.001;
       prism.rotation.y = t * 0.08 + pointer.x * 0.25;
       prism.rotation.x = t * 0.05 - pointer.y * 0.18;
@@ -241,6 +256,7 @@ export function HeroAmbientPrismCanvas({ className = "" }: { className?: string 
     window.addEventListener("resize", onResize);
 
     return () => {
+      visibilityObserver.disconnect();
       cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("resize", onResize);
@@ -334,9 +350,16 @@ export function IntroBubbles3DCanvas({ className = "" }: { className?: string })
     window.addEventListener("mousemove", onMove, { passive: true });
 
     let rafId = 0;
+    let isVisible = true;
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting; },
+      { rootMargin: "160px" }
+    );
+    visibilityObserver.observe(container);
     const startMs = performance.now();
 
     function animate() {
+      if (!isVisible) { rafId = requestAnimationFrame(animate); return; }
       const t = (performance.now() - startMs) * 0.001;
       for (let i = 0; i < bubbles.length; i++) {
         const b = bubbles[i];
@@ -359,6 +382,7 @@ export function IntroBubbles3DCanvas({ className = "" }: { className?: string })
     window.addEventListener("resize", onResize);
 
     return () => {
+      visibilityObserver.disconnect();
       cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("resize", onResize);
@@ -385,13 +409,13 @@ export function PlaygroundWaveCanvas({ className = "" }: { className?: string })
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let width = (canvas.width = canvas.offsetWidth * Math.min(window.devicePixelRatio, 2));
-    let height = (canvas.height = canvas.offsetHeight * Math.min(window.devicePixelRatio, 2));
+    let width = (canvas.width = canvas.offsetWidth * Math.min(window.devicePixelRatio, 1.5));
+    let height = (canvas.height = canvas.offsetHeight * Math.min(window.devicePixelRatio, 1.5));
 
     const pointer = { x: width * 0.5, y: height * 0.5, active: false };
     const onMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio, 2);
+      const dpr = Math.min(window.devicePixelRatio, 1.5);
       pointer.x = (e.clientX - rect.left) * dpr;
       pointer.y = (e.clientY - rect.top) * dpr;
       pointer.active = true;
@@ -403,7 +427,7 @@ export function PlaygroundWaveCanvas({ className = "" }: { className?: string })
     canvas.addEventListener("mouseleave", onLeave);
 
     const onResize = () => {
-      const dpr = Math.min(window.devicePixelRatio, 2);
+      const dpr = Math.min(window.devicePixelRatio, 1.5);
       width = canvas.width = canvas.offsetWidth * dpr;
       height = canvas.height = canvas.offsetHeight * dpr;
     };
@@ -411,8 +435,15 @@ export function PlaygroundWaveCanvas({ className = "" }: { className?: string })
 
     let t = 0;
     let rafId = 0;
+    let isVisible = true;
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting; },
+      { rootMargin: "160px" }
+    );
+    visibilityObserver.observe(canvas);
 
     function draw() {
+      if (!isVisible) { rafId = requestAnimationFrame(draw); return; }
       if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
       t += 0.018;
@@ -455,6 +486,7 @@ export function PlaygroundWaveCanvas({ className = "" }: { className?: string })
     rafId = requestAnimationFrame(draw);
 
     return () => {
+      visibilityObserver.disconnect();
       cancelAnimationFrame(rafId);
       canvas.removeEventListener("mousemove", onMove);
       canvas.removeEventListener("mouseleave", onLeave);
@@ -543,9 +575,16 @@ export function BookCallSpheres3DCanvas({ className = "" }: { className?: string
     });
 
     let rafId = 0;
+    let isVisible = true;
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting; },
+      { rootMargin: "160px" }
+    );
+    visibilityObserver.observe(container);
     const startMs = performance.now();
 
     function animate() {
+      if (!isVisible) { rafId = requestAnimationFrame(animate); return; }
       const t = (performance.now() - startMs) * 0.001;
       nodes.forEach((n) => {
         n.mesh.position.y = n.base.y + Math.sin(t * 0.9 + n.phase) * 0.22;
@@ -567,6 +606,7 @@ export function BookCallSpheres3DCanvas({ className = "" }: { className?: string
     window.addEventListener("resize", onResize);
 
     return () => {
+      visibilityObserver.disconnect();
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onResize);
       renderer.dispose();

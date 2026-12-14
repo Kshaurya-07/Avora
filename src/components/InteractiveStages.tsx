@@ -161,7 +161,7 @@ export function DisciplineVisualFrame({
         />
         <div className="relative z-10 flex items-center justify-between font-mono text-[10px]">
           <span className="text-[var(--accent)]">NEXT.JS + THREE.JS</span>
-          <span className="text-[#81ff28]">60 FPS</span>
+          <span className="text-[#81ff28]">120 FPS</span>
         </div>
         <div className="relative z-10 my-auto rounded-xl bg-black/75 backdrop-blur-sm border border-white/15 p-3 font-mono text-[10px] leading-relaxed text-white/85">
           <div>

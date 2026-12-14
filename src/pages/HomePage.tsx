@@ -109,7 +109,7 @@ const HERO_SHOWCASES = [
     brand: "03 // UI/UX & LIVING DIGITAL CODE",
     title: "Web Design & WebGL",
     subtitle: "AWWWARDS-CALIBER EXPERIENCES BUILT WITH NEXT.JS, THREE.JS & LENIS",
-    stack: ["FIGMA TOKENS", "NEXT.JS / REACT 19", "THREE.JS WEBGL", "FRAMER MOTION", "60 FPS"],
+    stack: ["FIGMA TOKENS", "NEXT.JS / REACT 19", "THREE.JS WEBGL", "FRAMER MOTION", "120 FPS"],
     image: "/images/ribbon-dark.jpg",
     disciplineId: "webdev",
   },
@@ -553,7 +553,7 @@ export default function AvoraHomePage() {
                 {
                   num: "//03",
                   title: "MOTION PHYSICS",
-                  bullets: ["Lenis Smooth Inertia Scroll", "Sub-second WebGL Budgets (60 FPS)"],
+                  bullets: ["Lenis Smooth Inertia Scroll", "Sub-second WebGL Budgets (120 FPS)"],
                 },
                 {
                   num: "//04",
@@ -844,7 +844,7 @@ export default function AvoraHomePage() {
                     <div className="rounded-xl border border-white/12 bg-black/35 backdrop-blur-sm p-4 space-y-2.5">
                       <div className="flex items-center justify-between font-mono text-[10px]">
                         <span className="text-[var(--accent)]">NEXT.JS + THREE.JS</span>
-                        <span className="text-[#81ff28]">● 60 FPS</span>
+                        <span className="text-[#81ff28]">● 120 FPS</span>
                       </div>
                       <div className="rounded-lg bg-black/55 border border-white/10 p-2.5 font-mono text-[10px] leading-relaxed text-white/85">
                         <div>
@@ -852,7 +852,7 @@ export default function AvoraHomePage() {
                           <span className="text-[#62b9c4]">new</span> THREE.Scene();
                         </div>
                         <div>
-                          <span className="text-[var(--accent)]">await</span> renderRuntime(60);
+                          <span className="text-[var(--accent)]">await</span> renderRuntime(120);
                         </div>
                       </div>
                       <div className="flex items-center justify-between font-mono text-[9px] text-white/60">
