@@ -144,28 +144,38 @@ export default function Footer({
         <div className="max-w-[1740px] mx-auto px-5 md:px-10 py-12 flex flex-col md:flex-row items-start md:items-end justify-between gap-8">
           <div className="space-y-4">
             <div
-              className="font-sans font-semibold text-6xl sm:text-8xl lg:text-9xl tracking-[-0.06em] leading-none select-none cursor-default"
+              className="flex items-baseline select-none cursor-default"
               aria-label="Avora Studio"
               onMouseLeave={() => setHoveredLetter(null)}
             >
-              {"AVORA".split("").map((letter, i) => {
-                const distance = hoveredLetter === null ? 99 : Math.abs(hoveredLetter - i);
-                const lift = distance === 0 ? -14 : distance === 1 ? -7 : distance === 2 ? -3 : 0;
-                return (
-                  <span
-                    key={i}
-                    onMouseEnter={() => setHoveredLetter(i)}
-                    className="inline-block transition-all duration-300 ease-out"
-                    style={{
-                      transform: `translateY(${lift}px)`,
-                      color: distance === 0 ? "var(--accent)" : "var(--ink)",
-                    }}
-                  >
-                    {letter}
-                  </span>
-                );
-              })}
-              <span className="text-[#7e838c] text-3xl sm:text-5xl lg:text-6xl align-baseline">\Studio</span>
+              <span className="font-sans font-semibold text-6xl sm:text-8xl lg:text-9xl tracking-[-0.06em] leading-none">
+                {"AVORA".split("").map((letter, i) => {
+                  const distance = hoveredLetter === null ? 99 : Math.abs(hoveredLetter - i);
+                  const lift = distance === 0 ? -16 : distance === 1 ? -8 : distance === 2 ? -3 : 0;
+                  return (
+                    <motion.span
+                      key={i}
+                      onMouseEnter={() => setHoveredLetter(i)}
+                      className="inline-block"
+                      animate={
+                        hoveredLetter === null
+                          ? { y: [0, -6, 0], color: "var(--ink)" }
+                          : { y: lift, color: distance === 0 ? "var(--accent)" : "var(--ink)" }
+                      }
+                      transition={
+                        hoveredLetter === null
+                          ? { duration: 2.4, repeat: Infinity, delay: i * 0.18, ease: "easeInOut" }
+                          : { type: "spring", stiffness: 320, damping: 18 }
+                      }
+                    >
+                      {letter}
+                    </motion.span>
+                  );
+                })}
+              </span>
+              <span className="ml-3 sm:ml-4 font-sans font-medium text-3xl sm:text-5xl lg:text-6xl tracking-[-0.04em] leading-none text-[#7e838c]">
+                <span className="text-[var(--accent)]">\</span>Studio
+              </span>
             </div>
             <div className="font-mono text-[11px] uppercase text-[var(--ink-muted)]">
               © 2026 AVORA — Kumar Shaurya. All Rights Reserved. · DESIGNING IDEAS INTO EXPERIENCES.
