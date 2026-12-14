@@ -569,3 +569,67 @@ export const COUNTRY_CODES = [
   { code: "+81", flag: "🇯🇵", label: "Japan" },
   { code: "+1", flag: "🇨🇦", label: "Canada" },
 ];
+
+export interface SelectedWorkItem {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  stack: string[];
+  liveUrl: string;
+  repoUrl: string;
+}
+
+// Real, shipped projects by Kumar Shaurya (live links verified from GitHub).
+export const SELECTED_WORK: SelectedWorkItem[] = [
+  {
+    id: "vyora",
+    name: "VYORA",
+    category: "AI Product · Web App",
+    description:
+      "Turns YouTube lectures into a study companion: timestamped Q&A, summaries in 14 languages, flashcards, quizzes, mind-maps and exam notes.",
+    stack: ["React", "FastAPI", "Gemini AI", "Supabase"],
+    liveUrl: "https://vyora-6cis.vercel.app/",
+    repoUrl: "https://github.com/Kshaurya-07/VYORA",
+  },
+  {
+    id: "storagevault",
+    name: "StorageVault",
+    category: "Cloud Storage · Web App",
+    description:
+      "File storage backed by your own Telegram account, with large-file splitting, multilingual AI search and a live dashboard.",
+    stack: ["Next.js", "TypeScript", "Telegram MTProto", "Redis"],
+    liveUrl: "https://storagevault-jl2g.onrender.com/",
+    repoUrl: "https://github.com/Kshaurya-07/StorageVault",
+  },
+  {
+    id: "jarvis",
+    name: "Jarvis",
+    category: "AI Assistant · PWA",
+    description:
+      "A voice-first personal AI companion that runs across phone, laptop and tablet, with connectors, reminders and device controls.",
+    stack: ["Python", "FastAPI", "Gemini AI", "PWA"],
+    liveUrl: "https://jarvis-kumar-shaurya.vercel.app/",
+    repoUrl: "https://github.com/Kshaurya-07/Jarvis",
+  },
+  {
+    id: "nexa",
+    name: "NEXA",
+    category: "Campus Platform · Team Glitchers",
+    description:
+      "A connected-campus platform experience created and designed with Team Glitchers, with an adaptive, fully-packed landing experience.",
+    stack: ["Web Design", "UI/UX", "Motion"],
+    liveUrl: "https://nexa-liard-seven.vercel.app",
+    repoUrl: "https://github.com/Kshaurya-07/NEXA",
+  },
+  {
+    id: "campuseats",
+    name: "CampusEats",
+    category: "Food Delivery · Campus Product",
+    description:
+      "Quick, reliable and affordable food delivery from VIT-AP Food Street to your doorstep, built around short lunch breaks and long queues.",
+    stack: ["Web App", "UI/UX", "Product Design"],
+    liveUrl: "https://campus-eats-plum.vercel.app",
+    repoUrl: "https://github.com/Kshaurya-07/CampusEats",
+  },
+];

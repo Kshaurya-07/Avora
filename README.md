@@ -22,7 +22,7 @@ A multidisciplinary design and web development studio site, covering brand ident
 
 AVORA presents the work of Kumar Shaurya, a multidisciplinary designer and web developer. The site is an editorial, visual portfolio and studio experience, with service descriptions, interactive demonstrations, project planning, and a consultation form.
 
-The design uses a curated light theme in warm white, bone ivory, and muted charcoal, with iridescent lavender, azure, and rose accents. It is silent by design, with no intrusive sound effects.
+The design uses a Coral x Slate theme: deep slate stage sections, warm off-white surfaces, and a coral accent, with interactive Three.js 3D scenes throughout. It is silent by design, with no intrusive sound effects.
 
 ## Services
 
@@ -65,7 +65,7 @@ The toolkit includes Figma, Adobe Illustrator, Photoshop, Canva, Blender, and To
 | Styling | Tailwind CSS, PostCSS, Autoprefixer |
 | Motion | Framer Motion, Lenis, Canvas Confetti |
 | Backend and delivery | Native Node.js HTTP server (`server.js`), Resend email API |
-| Typography | Syne (display), Playfair Display, Plus Jakarta Sans, JetBrains Mono |
+| Typography | Figtree (display and body), Fragment Mono (labels and data) |
 | Icons | Lucide React |
 | Hosting and CI | Render Web Service (`render.yaml`), GitHub Actions CI (`ci.yml`) — type check, production build, and consultation API smoke test on Node.js 20 |
 

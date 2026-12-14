@@ -1,6 +1,7 @@
 
 
-import { useRef, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowRight, Clock, Search } from "lucide-react";
 import {
@@ -10,6 +11,7 @@ import {
   DisciplineItem,
   MARQUEE_DISCIPLINES,
   PACKAGES,
+  SELECTED_WORK,
 } from "@/data/avoraData";
 import {
   CoralSlotButton,
@@ -18,20 +20,69 @@ import {
   SwissSectionHeader,
 } from "@/components/MotionPrimitives";
 import WhatIDoSection from "@/components/WhatIDoSection";
-import {
-  BookCallSpheres3DCanvas,
-  HeroAmbientPrismCanvas,
-  HeroShowreel3DCanvas,
-  IntroBubbles3DCanvas,
-  PlaygroundWaveCanvas,
-} from "@/components/ThreeScenes";
+import type * as ThreeScenesModule from "@/components/ThreeScenes";
+
+// Heavy Three.js scenes load on demand so the first paint stays light.
+const LazyBookCallSpheres3DCanvas = lazy(() =>
+  import("@/components/ThreeScenes").then((m) => ({ default: m.BookCallSpheres3DCanvas }))
+);
+const LazyHeroAmbientPrismCanvas = lazy(() =>
+  import("@/components/ThreeScenes").then((m) => ({ default: m.HeroAmbientPrismCanvas }))
+);
+const LazyHeroShowreel3DCanvas = lazy(() =>
+  import("@/components/ThreeScenes").then((m) => ({ default: m.HeroShowreel3DCanvas }))
+);
+const LazyIntroBubbles3DCanvas = lazy(() =>
+  import("@/components/ThreeScenes").then((m) => ({ default: m.IntroBubbles3DCanvas }))
+);
+const LazyPlaygroundWaveCanvas = lazy(() =>
+  import("@/components/ThreeScenes").then((m) => ({ default: m.PlaygroundWaveCanvas }))
+);
+
+const BookCallSpheres3DCanvas = (props: ComponentProps<typeof ThreeScenesModule.BookCallSpheres3DCanvas>) => (
+  <Suspense fallback={null}><LazyBookCallSpheres3DCanvas {...props} /></Suspense>
+);
+const HeroAmbientPrismCanvas = (props: ComponentProps<typeof ThreeScenesModule.HeroAmbientPrismCanvas>) => (
+  <Suspense fallback={null}><LazyHeroAmbientPrismCanvas {...props} /></Suspense>
+);
+const HeroShowreel3DCanvas = (props: ComponentProps<typeof ThreeScenesModule.HeroShowreel3DCanvas>) => (
+  <Suspense fallback={null}><LazyHeroShowreel3DCanvas {...props} /></Suspense>
+);
+const IntroBubbles3DCanvas = (props: ComponentProps<typeof ThreeScenesModule.IntroBubbles3DCanvas>) => (
+  <Suspense fallback={null}><LazyIntroBubbles3DCanvas {...props} /></Suspense>
+);
+const PlaygroundWaveCanvas = (props: ComponentProps<typeof ThreeScenesModule.PlaygroundWaveCanvas>) => (
+  <Suspense fallback={null}><LazyPlaygroundWaveCanvas {...props} /></Suspense>
+);
 import { scrollToSection } from "@/components/LenisProvider";
-import {
-  ConsultationWizard,
-  DisciplineStageModal,
-  ProjectOnboardingWizard,
-  ToolkitExplorer,
-} from "@/components/InteractiveStages";
+import type * as InteractiveStagesModule from "@/components/InteractiveStages";
+
+// Interactive wizards/modals load on demand, below the fold.
+const LazyConsultationWizard = lazy(() =>
+  import("@/components/InteractiveStages").then((m) => ({ default: m.ConsultationWizard }))
+);
+const LazyDisciplineStageModal = lazy(() =>
+  import("@/components/InteractiveStages").then((m) => ({ default: m.DisciplineStageModal }))
+);
+const LazyProjectOnboardingWizard = lazy(() =>
+  import("@/components/InteractiveStages").then((m) => ({ default: m.ProjectOnboardingWizard }))
+);
+const LazyToolkitExplorer = lazy(() =>
+  import("@/components/InteractiveStages").then((m) => ({ default: m.ToolkitExplorer }))
+);
+
+const ConsultationWizard = (props: ComponentProps<typeof InteractiveStagesModule.ConsultationWizard>) => (
+  <Suspense fallback={null}><LazyConsultationWizard {...props} /></Suspense>
+);
+const DisciplineStageModal = (props: ComponentProps<typeof InteractiveStagesModule.DisciplineStageModal>) => (
+  <Suspense fallback={null}><LazyDisciplineStageModal {...props} /></Suspense>
+);
+const ProjectOnboardingWizard = () => (
+  <Suspense fallback={null}><LazyProjectOnboardingWizard /></Suspense>
+);
+const ToolkitExplorer = () => (
+  <Suspense fallback={null}><LazyToolkitExplorer /></Suspense>
+);
 import { downloadAvoraCV } from "@/components/NavbarAndOverlays";
 
 const HERO_SHOWCASES = [
@@ -867,6 +918,78 @@ export default function AvoraHomePage() {
               Every project begins with radical curiosity and ends with precision execution. No
               formulaic shortcuts, only intentional design.
             </p>
+          </div>
+        </div>
+      </section>
+
+
+      {/* =================================================================
+          07B. SECTION | SELECTED WORK. (Real shipped projects)
+      ================================================================= */}
+      <section id="work" className="relative z-20 bg-[var(--surface-card)] text-[var(--ink)] py-28 md:py-36 border-t border-black/10">
+        <div className="max-w-[1740px] mx-auto px-5 md:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-14">
+            <div className="lg:col-span-7">
+              <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-muted)] mb-3">
+                SELECTED WORK
+              </div>
+              <h2 className="type-display text-4xl sm:text-6xl lg:text-[4.5rem] font-semibold tracking-[-0.06em] leading-[0.95] text-[var(--ink)]">
+                REAL PROJECTS. LIVE NOW.
+              </h2>
+            </div>
+            <p className="lg:col-span-5 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed max-w-xl">
+              Not mockups — products designed, built and shipped end to end.
+              Open any of them, or read the code on GitHub.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch">
+            {SELECTED_WORK.map((work) => (
+              <div
+                key={work.id}
+                className="relative rounded-2xl p-6 flex flex-col justify-between bg-white border border-black/12 shadow-sm hover:shadow-md hover:border-black/25 hover:-translate-y-0.5 transition-all"
+              >
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--accent)] mb-2">
+                    {work.category}
+                  </div>
+                  <h3 className="type-display text-3xl font-semibold tracking-[-0.04em] text-[var(--ink)] mb-3">
+                    {work.name}
+                  </h3>
+                  <p className="text-sm text-[var(--ink-muted)] leading-relaxed mb-5">
+                    {work.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {work.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 rounded-full border border-black/15 text-[var(--ink-muted)]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex items-center gap-5 font-mono text-xs uppercase">
+                  <a
+                    href={work.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[var(--accent)] hover:opacity-75"
+                  >
+                    Live Site →
+                  </a>
+                  <a
+                    href={work.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[var(--ink-muted)] hover:opacity-75"
+                  >
+                    GitHub →
+                  </a>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

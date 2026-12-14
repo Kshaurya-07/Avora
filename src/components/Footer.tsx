@@ -112,11 +112,9 @@ export default function Footer({
                 CONNECT
               </div>
               <div className="flex flex-wrap gap-3 font-mono text-xs uppercase text-[var(--accent)]">
-                <a href="https://instagram.com/" target="_blank" rel="noreferrer" className="hover:opacity-75">Instagram</a>
-                <a href="https://linkedin.com/" target="_blank" rel="noreferrer" className="hover:opacity-75">LinkedIn</a>
-                <a href="https://behance.net/" target="_blank" rel="noreferrer" className="hover:opacity-75">Behance</a>
-                <a href="https://dribbble.com/" target="_blank" rel="noreferrer" className="hover:opacity-75">Dribbble</a>
-                <a href="https://github.com/Kshaurya-07/Avora" target="_blank" rel="noreferrer" className="hover:opacity-75">GitHub</a>
+                <a href="https://www.instagram.com/_.shau_rya._/" target="_blank" rel="noreferrer" className="hover:opacity-75">Instagram</a>
+                <a href="https://www.linkedin.com/in/kumar-shaurya-a404b0271" target="_blank" rel="noreferrer" className="hover:opacity-75">LinkedIn</a>
+                <a href="https://github.com/Kshaurya-07" target="_blank" rel="noreferrer" className="hover:opacity-75">GitHub</a>
               </div>
             </div>
 
