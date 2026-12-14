@@ -156,16 +156,17 @@ export default function Footer({
                     <motion.span
                       key={i}
                       onMouseEnter={() => setHoveredLetter(i)}
-                      className="inline-block"
+                      className="inline-block will-change-transform transition-colors duration-300"
+                      style={{ color: distance === 0 ? "var(--accent)" : "var(--ink)" }}
                       animate={
                         hoveredLetter === null
-                          ? { y: [0, -6, 0], color: "var(--ink)" }
-                          : { y: lift, color: distance === 0 ? "var(--accent)" : "var(--ink)" }
+                          ? { y: [0, -5, 0] }
+                          : { y: lift }
                       }
                       transition={
                         hoveredLetter === null
-                          ? { duration: 2.4, repeat: Infinity, delay: i * 0.18, ease: "easeInOut" }
-                          : { type: "spring", stiffness: 320, damping: 18 }
+                          ? { duration: 2.8, repeat: Infinity, delay: i * 0.22, ease: [0.45, 0, 0.55, 1] }
+                          : { type: "tween", duration: 0.35, ease: [0.22, 1, 0.36, 1] }
                       }
                     >
                       {letter}
