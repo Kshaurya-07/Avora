@@ -144,6 +144,9 @@ export default function NavbarAndOverlays({
             <button type="button" onClick={() => go("contact")} className="hover:text-accent transition-colors cursor-pointer">
               Contact
             </button>
+            <button type="button" onClick={() => go("/about")} className="hover:text-accent transition-colors cursor-pointer">
+              About (Kumar Shaurya)
+            </button>
           </nav>
 
           {/* Right Controls */}
@@ -201,6 +204,7 @@ export default function NavbarAndOverlays({
               <button type="button" onClick={() => go("playground")} className="text-left text-white">Playground</button>
               <button type="button" onClick={() => go("consultation")} className="text-left text-white">Consultation</button>
               <button type="button" onClick={() => go("contact")} className="text-left text-accent">Contact</button>
+              <button type="button" onClick={() => go("/about")} className="text-left text-white">About (Kumar Shaurya)</button>
             </div>
           </motion.div>
         )}
