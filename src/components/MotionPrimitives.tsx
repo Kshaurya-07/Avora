@@ -1,49 +1,242 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\~&@";
+const SCRAMBLE_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\~&@";
+const SCRAMBLE_LOWER = "abcdefghijklmnopqrstuvwxyz0123456789/\\~&";
+
+interface PageIntroContextValue {
+  introEnabled: boolean;
+  introActive: boolean;
+  introSkipped: boolean;
+  skipIntro: () => void;
+}
+
+const PageIntroContext = createContext<PageIntroContextValue>({
+  introEnabled: false,
+  introActive: false,
+  introSkipped: true,
+  skipIntro: () => {},
+});
+
+export function usePageIntro() {
+  return useContext(PageIntroContext);
+}
+
+/**
+ * Coordinates initial site entry / refresh choreography on the home stage:
+ * - Auto-skips on Esc, top-left Skip pill click, reduced-motion, non-home route, hash jump, or scrolled reload.
+ * - Keeps all timings synchronized across Curtain, Navbar, Portrait, Headline wipe, CTAs, and 3D Showreel.
+ */
+export function PageIntroProvider({
+  children,
+  isHome = true,
+}: {
+  children: React.ReactNode;
+  isHome?: boolean;
+}) {
+  const [introSkipped, setIntroSkipped] = useState<boolean>(() => !isHome);
+  const [introActive, setIntroActive] = useState<boolean>(() => isHome);
+  const [curtainVisible, setCurtainVisible] = useState<boolean>(() => isHome);
+  const [showSkipPill, setShowSkipPill] = useState<boolean>(() => isHome);
+
+  const skipIntro = useCallback(() => {
+    setIntroSkipped(true);
+    setIntroActive(false);
+    setCurtainVisible(false);
+    setShowSkipPill(false);
+  }, []);
+
+  useEffect(() => {
+    if (!isHome) {
+      skipIntro();
+      return;
+    }
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scrolledOrHashed =
+      typeof window !== "undefined" &&
+      (window.scrollY > 120 || Boolean(window.location.hash));
+
+    if (reducedMotion || scrolledOrHashed) {
+      skipIntro();
+      return;
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") skipIntro();
+    };
+    const onScroll = () => {
+      if (window.scrollY > 140) skipIntro();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const pillTimer = window.setTimeout(() => setShowSkipPill(false), 580);
+    const curtainTimer = window.setTimeout(() => setCurtainVisible(false), 740);
+    const doneTimer = window.setTimeout(() => setIntroActive(false), 1650);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(pillTimer);
+      window.clearTimeout(curtainTimer);
+      window.clearTimeout(doneTimer);
+    };
+  }, [isHome, skipIntro]);
+
+  const value = useMemo(
+    () => ({
+      introEnabled: isHome,
+      introActive,
+      introSkipped,
+      skipIntro,
+    }),
+    [isHome, introActive, introSkipped, skipIntro]
+  );
+
+  return (
+    <PageIntroContext.Provider value={value}>
+      {/* Pitch-black opening veil on initial page load / refresh */}
+      <AnimatePresence>
+        {curtainVisible && !introSkipped && (
+          <motion.div
+            key="avora-entry-curtain"
+            aria-hidden="true"
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.54, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[65] bg-[#07080a] pointer-events-none"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Top progress trace dots right before navbar lands (matching video 00:03) */}
+      <AnimatePresence>
+        {showSkipPill && !introSkipped && (
+          <>
+            <motion.div
+              key="avora-entry-dots"
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 1, 0.9, 0] }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.52, ease: "easeOut" }}
+              className="fixed top-4 left-1/2 -translate-x-1/2 z-[72] flex items-center gap-16 pointer-events-none"
+            >
+              <motion.span
+                initial={{ x: -36, scale: 0.6 }}
+                animate={{ x: 0, scale: 1 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="w-1.5 h-1.5 rounded-full bg-white/90"
+              />
+              <motion.span
+                initial={{ x: 36, scale: 0.6 }}
+                animate={{ x: 0, scale: 1 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"
+              />
+            </motion.div>
+
+            <motion.button
+              key="avora-skip-pill"
+              type="button"
+              onClick={skipIntro}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22 }}
+              className="fixed top-3 left-4 md:left-8 z-[75] rounded-md border border-white/25 bg-black/75 backdrop-blur-sm px-2.5 py-1 font-mono text-[10px] tracking-[0.04em] text-white/90 hover:border-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+            >
+              Skip (Esc)
+            </motion.button>
+          </>
+        )}
+      </AnimatePresence>
+
+      {children}
+    </PageIntroContext.Provider>
+  );
+}
 
 export function ScrambleText({
   text,
   className = "",
+  triggerOnMount = false,
+  delayMs = 0,
+  durationMs = 500,
+  hideUntilStart = false,
+  instant = false,
+  preserveCase = false,
 }: {
   text: string;
   className?: string;
+  triggerOnMount?: boolean;
+  delayMs?: number;
+  durationMs?: number;
+  hideUntilStart?: boolean;
+  instant?: boolean;
+  preserveCase?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
+  const active = triggerOnMount || inView;
+  const [started, setStarted] = useState(!hideUntilStart || instant);
   const [display, setDisplay] = useState(text);
 
   useEffect(() => {
-    if (!inView) return;
-    let frame = 0;
-    const totalFrames = 18;
-    const timer = setInterval(() => {
-      frame += 1;
-      const progress = frame / totalFrames;
-      const next = text
-        .split("")
-        .map((ch, idx) => {
-          if (ch === " ") return " ";
-          if (idx / text.length < progress) return ch;
-          return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
-        })
-        .join("");
-      setDisplay(next);
-      if (frame >= totalFrames) {
-        clearInterval(timer);
-        setDisplay(text);
-      }
-    }, 28);
-    return () => clearInterval(timer);
-  }, [inView, text]);
+    if (instant) {
+      setStarted(true);
+      setDisplay(text);
+      return;
+    }
+    if (!active) return;
+
+    let timerId = 0;
+    const delayTimer = window.setTimeout(() => {
+      setStarted(true);
+      let frame = 0;
+      const intervalMs = 26;
+      const totalFrames = Math.max(8, Math.round(durationMs / intervalMs));
+      timerId = window.setInterval(() => {
+        frame += 1;
+        const progress = frame / totalFrames;
+        const next = text
+          .split("")
+          .map((ch, idx) => {
+            if (ch === " " || ch === "→" || ch === "↗" || ch === "." || ch === ",") return ch;
+            if (idx / text.length < progress) return ch;
+            const pool =
+              preserveCase && ch >= "a" && ch <= "z" ? SCRAMBLE_LOWER : SCRAMBLE_UPPER;
+            return pool[Math.floor(Math.random() * pool.length)];
+          })
+          .join("");
+        setDisplay(next);
+        if (frame >= totalFrames) {
+          window.clearInterval(timerId);
+          setDisplay(text);
+        }
+      }, intervalMs);
+    }, Math.max(0, delayMs));
+
+    return () => {
+      window.clearTimeout(delayTimer);
+      if (timerId) window.clearInterval(timerId);
+    };
+  }, [active, text, delayMs, durationMs, instant, preserveCase]);
 
   return (
-    <span ref={ref} className={className}>
-      {display}
+    <span
+      ref={ref}
+      className={`${className} ${hideUntilStart && !started ? "opacity-0" : "opacity-100"} transition-opacity duration-150`}
+    >
+      {instant ? text : display}
     </span>
   );
 }
@@ -181,38 +374,61 @@ export function OdometerNumber({
   suffix = "",
   startFrom = 10,
   className = "",
+  triggerOnMount = false,
+  delayMs = 0,
+  durationMs = 1200,
+  padStart = 0,
+  instant = false,
 }: {
   target: number;
   suffix?: string;
   startFrom?: number;
   className?: string;
+  triggerOnMount?: boolean;
+  delayMs?: number;
+  durationMs?: number;
+  padStart?: number;
+  instant?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
-  const [val, setVal] = useState(startFrom);
+  const active = triggerOnMount || inView;
+  const [val, setVal] = useState(instant ? target : startFrom);
 
   useEffect(() => {
-    if (!inView) return;
-    let rafId = 0;
-    const startTime = performance.now();
-    const duration = 1200;
-
-    function tick(now: number) {
-      const elapsed = Math.min(1, (now - startTime) / duration);
-      const eased = 1 - Math.pow(1 - elapsed, 3);
-      const current = Math.round(startFrom + (target - startFrom) * eased);
-      setVal(current);
-      if (elapsed < 1) {
-        rafId = requestAnimationFrame(tick);
-      }
+    if (instant) {
+      setVal(target);
+      return;
     }
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [inView, target, startFrom]);
+    if (!active) return;
+
+    let rafId = 0;
+    const delayTimer = window.setTimeout(() => {
+      const startTime = performance.now();
+
+      function tick(now: number) {
+        const elapsed = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - elapsed, 3);
+        const current = Math.round(startFrom + (target - startFrom) * eased);
+        setVal(current);
+        if (elapsed < 1) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    }, Math.max(0, delayMs));
+
+    return () => {
+      window.clearTimeout(delayTimer);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [active, target, startFrom, delayMs, durationMs, instant]);
+
+  const formatted = padStart > 0 ? String(val).padStart(padStart, "0") : String(val);
 
   return (
     <span ref={ref} className={`tabular-nums ${className}`}>
-      {val}
+      {formatted}
       {suffix}
     </span>
   );
@@ -308,6 +524,9 @@ export function CoralSlotButton({
   variant = "coral",
   className = "",
   type = "button",
+  introShellDelay,
+  introTextDelay,
+  skipIntro = true,
 }: {
   label: string;
   onClick?: () => void;
@@ -315,6 +534,9 @@ export function CoralSlotButton({
   variant?: "coral" | "silver" | "dark";
   className?: string;
   type?: "button" | "submit";
+  introShellDelay?: number;
+  introTextDelay?: number;
+  skipIntro?: boolean;
 }) {
   const styles =
     variant === "coral"
@@ -323,11 +545,34 @@ export function CoralSlotButton({
         ? "bg-[var(--surface-muted)] text-[var(--ink)] hover:bg-[var(--surface-card)] border border-black/10"
         : "bg-[var(--surface-dark)] text-white border border-black/10 hover:opacity-90";
 
+  const hasIntro = introShellDelay !== undefined && !skipIntro;
+  const textDelaySec = introTextDelay ?? 0.78;
+
   const inner = (
-    <span className="relative inline-flex items-center gap-3 leading-none">
+    <motion.span
+      initial={hasIntro ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      transition={
+        hasIntro
+          ? { duration: 0.24, delay: textDelaySec }
+          : { duration: 0.12 }
+      }
+      className="relative inline-flex items-center gap-3 leading-none"
+    >
       <span className="relative inline-block overflow-hidden h-[1.15em]">
         <span className="block leading-[1.15em] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
-          {label}
+          {introShellDelay !== undefined ? (
+            <ScrambleText
+              text={label}
+              triggerOnMount
+              delayMs={textDelaySec * 1000}
+              durationMs={440}
+              hideUntilStart={!skipIntro}
+              instant={skipIntro}
+            />
+          ) : (
+            label
+          )}
         </span>
         <span
           aria-hidden="true"
@@ -342,15 +587,22 @@ export function CoralSlotButton({
           variant === "silver" ? "text-[var(--accent)]" : ""
         }`}
       />
-    </span>
+    </motion.span>
   );
 
   const sharedClass = `group inline-flex items-center justify-center rounded-xl px-6 py-3.5 font-mono text-xs uppercase tracking-[0.04em] transition-colors cursor-pointer ${styles} ${className}`;
 
   if (href) {
     return (
-      <a
+      <motion.a
         href={href}
+        initial={hasIntro ? { opacity: 0, y: 18, scale: 0.96 } : false}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={
+          hasIntro
+            ? { duration: 0.42, delay: introShellDelay, ease: [0.16, 1, 0.3, 1] }
+            : { duration: 0.14 }
+        }
         onClick={(e) => {
           if (href.startsWith("/")) {
             e.preventDefault();
@@ -361,14 +613,25 @@ export function CoralSlotButton({
         className={sharedClass}
       >
         {inner}
-      </a>
+      </motion.a>
     );
   }
 
   return (
-    <button type={type} onClick={onClick} className={sharedClass}>
+    <motion.button
+      type={type}
+      initial={hasIntro ? { opacity: 0, y: 18, scale: 0.96 } : false}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={
+        hasIntro
+          ? { duration: 0.42, delay: introShellDelay, ease: [0.16, 1, 0.3, 1] }
+          : { duration: 0.14 }
+      }
+      onClick={onClick}
+      className={sharedClass}
+    >
       {inner}
-    </button>
+    </motion.button>
   );
 }
 

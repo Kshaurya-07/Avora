@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Command, Download, LayoutGrid, Search, X } from "lucide-react";
 import { DISCIPLINES } from "@/data/avoraData";
 import { scrollToSection } from "./LenisProvider";
+import { ScrambleText, usePageIntro } from "./MotionPrimitives";
 
 export function downloadAvoraCV() {
   const content = [
@@ -32,6 +33,8 @@ export default function NavbarAndOverlays({
   currentPath: string;
   onNavigate: (target: string) => void;
 }) {
+  const { introEnabled, introSkipped } = usePageIntro();
+  const delayNav = introEnabled && !introSkipped;
   const [panelOpen, setPanelOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -95,7 +98,16 @@ export default function NavbarAndOverlays({
   return (
     <>
       {/* Fixed 60px Airy Frosted-Light Top Navbar */}
-      <header className="fixed top-0 inset-x-0 h-[60px] z-50 bg-surface-card/92 backdrop-blur-md border-b border-black/10 text-ink">
+      <motion.header
+        initial={delayNav ? { y: -64, opacity: 0 } : false}
+        animate={{ y: 0, opacity: 1 }}
+        transition={
+          delayNav
+            ? { duration: 0.5, delay: 0.68, ease: [0.22, 1, 0.36, 1] }
+            : { duration: 0.14 }
+        }
+        className="fixed top-0 inset-x-0 h-[60px] z-50 bg-surface-card/92 backdrop-blur-md border-b border-black/10 text-ink"
+      >
         <div className="max-w-[1740px] mx-auto h-full px-4 md:px-8 flex items-center justify-between gap-4">
           {/* Left: AVORA + PANEL */}
           <div className="flex items-center gap-3">
@@ -107,7 +119,13 @@ export default function NavbarAndOverlays({
               }}
               className="font-sans font-semibold text-xl tracking-[-0.05em] text-accent hover:opacity-85 transition-opacity"
             >
-              AVORA
+              <ScrambleText
+                text="AVORA"
+                triggerOnMount
+                delayMs={720}
+                durationMs={380}
+                instant={!delayNav}
+              />
             </a>
 
             <button
@@ -127,25 +145,25 @@ export default function NavbarAndOverlays({
           {/* Center Nav */}
           <nav className="hidden lg:flex items-center gap-6 font-mono text-[11px] tracking-[0.04em] uppercase text-ink-muted">
             <button type="button" onClick={() => go("hero")} className="hover:text-accent transition-colors cursor-pointer">
-              Home
+              <ScrambleText text="Home" triggerOnMount delayMs={760} durationMs={420} instant={!delayNav} preserveCase />
             </button>
             <button type="button" onClick={() => go("services")} className="hover:text-accent transition-colors cursor-pointer">
-              Services
+              <ScrambleText text="Services" triggerOnMount delayMs={805} durationMs={420} instant={!delayNav} preserveCase />
             </button>
             <button type="button" onClick={() => go("about")} className="hover:text-accent transition-colors cursor-pointer">
-              About
+              <ScrambleText text="About" triggerOnMount delayMs={850} durationMs={420} instant={!delayNav} preserveCase />
             </button>
             <button type="button" onClick={() => go("playground")} className="hover:text-accent transition-colors cursor-pointer">
-              Playground
+              <ScrambleText text="Playground" triggerOnMount delayMs={895} durationMs={420} instant={!delayNav} preserveCase />
             </button>
             <button type="button" onClick={() => go("consultation")} className="hover:text-accent transition-colors cursor-pointer">
-              Consultation
+              <ScrambleText text="Consultation" triggerOnMount delayMs={940} durationMs={420} instant={!delayNav} preserveCase />
             </button>
             <button type="button" onClick={() => go("contact")} className="hover:text-accent transition-colors cursor-pointer">
-              Contact
+              <ScrambleText text="Contact" triggerOnMount delayMs={985} durationMs={420} instant={!delayNav} preserveCase />
             </button>
             <button type="button" onClick={() => go("/about")} className="hover:text-accent transition-colors cursor-pointer">
-              About (Kumar Shaurya)
+              <ScrambleText text="About (Kumar Shaurya)" triggerOnMount delayMs={1030} durationMs={420} instant={!delayNav} preserveCase />
             </button>
           </nav>
 
@@ -174,7 +192,7 @@ export default function NavbarAndOverlays({
               onClick={() => go("consultation")}
               className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-accent hover:bg-accent-hover px-4 py-1.5 font-mono text-[11px] uppercase text-white transition-colors cursor-pointer"
             >
-              Book a Consultation ↗
+              <ScrambleText text="Book a Consultation ↗" triggerOnMount delayMs={940} durationMs={440} instant={!delayNav} />
             </button>
 
             <button
@@ -186,7 +204,7 @@ export default function NavbarAndOverlays({
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Mobile Menu */}
       <AnimatePresence>

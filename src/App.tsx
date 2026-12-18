@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import LenisProvider, { scrollToSection } from "@/components/LenisProvider";
-import { CustomProjectCursor } from "@/components/MotionPrimitives";
+import { CustomProjectCursor, PageIntroProvider } from "@/components/MotionPrimitives";
 import NavbarAndOverlays from "@/components/NavbarAndOverlays";
 import Footer from "@/components/Footer";
 import AvoraHomePage from "@/pages/HomePage";
@@ -53,12 +53,14 @@ export const App: React.FC = () => {
   const isAbout = currentPath.startsWith("/about");
 
   return (
-    <LenisProvider>
-      <CustomProjectCursor />
-      <NavbarAndOverlays currentPath={currentPath} onNavigate={navigate} />
-      {isAbout ? <AboutAvoraPage /> : <AvoraHomePage />}
-      <Footer currentPath={currentPath} onNavigate={navigate} />
-    </LenisProvider>
+    <PageIntroProvider isHome={!isAbout}>
+      <LenisProvider>
+        <CustomProjectCursor />
+        <NavbarAndOverlays currentPath={currentPath} onNavigate={navigate} />
+        {isAbout ? <AboutAvoraPage /> : <AvoraHomePage />}
+        <Footer currentPath={currentPath} onNavigate={navigate} />
+      </LenisProvider>
+    </PageIntroProvider>
   );
 };
 

@@ -1,6 +1,6 @@
 
 
-import { Suspense, lazy, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowRight, Clock, Search } from "lucide-react";
@@ -15,9 +15,11 @@ import {
 } from "@/data/avoraData";
 import {
   CoralSlotButton,
+  OdometerNumber,
   ScrambleText,
   ScrollTilt3DCard,
   SwissSectionHeader,
+  usePageIntro,
 } from "@/components/MotionPrimitives";
 import WhatIDoSection from "@/components/WhatIDoSection";
 import type * as ThreeScenesModule from "@/components/ThreeScenes";
@@ -116,9 +118,28 @@ const HERO_SHOWCASES = [
 ];
 
 export default function AvoraHomePage() {
+  const { introEnabled, introSkipped } = usePageIntro();
+  const shouldChoreograph = introEnabled && !introSkipped;
   const [stageDiscipline, setStageDiscipline] = useState<DisciplineItem | null>(null);
   const [activePipelineTab, setActivePipelineTab] = useState<0 | 1 | 2>(2);
   const [consultationKey, setConsultationKey] = useState<string>("logo");
+  const [studioClock, setStudioClock] = useState<string>("--:--:-- IST");
+
+  useEffect(() => {
+    const updateClock = () => {
+      const formatted = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }).format(new Date());
+      setStudioClock(`${formatted} IST`);
+    };
+    updateClock();
+    const timer = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // 1. Sticky Bubble Stack Scroll Progress (00:02 - 00:11 in reference video)
   const introRef = useRef<HTMLDivElement>(null);
@@ -167,109 +188,328 @@ export default function AvoraHomePage() {
         id="hero"
         className="relative min-h-screen w-full bg-[var(--stage-bg)] overflow-hidden pt-[60px] flex flex-col justify-between transition-colors duration-200"
       >
-        <div className="absolute inset-0 tex-halftone-dark pointer-events-none z-10" />
+        <motion.div
+          initial={shouldChoreograph ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={shouldChoreograph ? { duration: 0.75, delay: 0.16 } : { duration: 0.12 }}
+          className="absolute inset-0 tex-halftone-dark pointer-events-none z-10"
+        />
 
         {/* Three.js Ambient Spatial Prism & Particles */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
+        <motion.div
+          initial={shouldChoreograph ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={shouldChoreograph ? { duration: 0.85, delay: 0.2 } : { duration: 0.12 }}
+          className="absolute inset-0 z-0 pointer-events-none"
+        >
           <HeroAmbientPrismCanvas className="w-full h-full" />
-        </div>
+        </motion.div>
 
         {/* Centerpiece Editorial Portrait */}
         <div className="absolute inset-0 z-0 flex items-end justify-center pointer-events-none">
-          <img
+          <motion.img
             src="/images/hero-editorial.jpg"
             alt="AVORA Editorial Portrait"
-            className="w-full max-w-[1150px] h-full object-cover object-center opacity-85"
+            initial={shouldChoreograph ? { opacity: 0, scale: 1.09 } : false}
+            animate={{ opacity: 0.85, scale: 1 }}
+            transition={
+              shouldChoreograph
+                ? { duration: 0.92, delay: 0.08, ease: [0.16, 1, 0.3, 1] }
+                : { duration: 0.14 }
+            }
+            className="w-full max-w-[1150px] h-full object-cover object-center will-change-transform"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--stage-bg)] via-[var(--stage-bg)]/25 to-[var(--stage-bg)]/55" />
         </div>
 
-        {/* Left Margin Coordinate Ticks (Pure Visual Grid Texture) */}
-        <div className="hidden xl:flex flex-col justify-between absolute left-6 top-32 bottom-40 z-20 pointer-events-none font-mono text-[11px] text-[var(--stage-ink-muted)] opacity-70">
-          <div className="flex items-center gap-3">
-            <span className="w-4 h-[1px] bg-current opacity-55" />
-            <span>// 00.01°</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-4 h-[1px] bg-current opacity-55" />
-            <span>// 00.02°</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-4 h-[1px] bg-current opacity-55" />
-            <span>// 00.03°</span>
-          </div>
+        {/* Left Margin Coordinate Ticks (Positioned cleanly between Top Pill and Bio Copy) */}
+        <div className="hidden xl:flex flex-col justify-between absolute left-6 top-[195px] bottom-[340px] z-20 pointer-events-none font-mono text-[11px] text-[var(--stage-ink-muted)] opacity-70">
+          {[
+            { label: "// 00.01°", delay: 0.24 },
+            { label: "// 00.02°", delay: 0.34 },
+            { label: "// 00.03°", delay: 0.44 },
+          ].map((tick) => (
+            <motion.div
+              key={tick.label}
+              initial={shouldChoreograph ? { opacity: 0, x: -10 } : false}
+              animate={{ opacity: 1, x: 0 }}
+              transition={
+                shouldChoreograph
+                  ? { duration: 0.42, delay: tick.delay, ease: [0.22, 1, 0.36, 1] }
+                  : { duration: 0.12 }
+              }
+              className="flex items-center gap-3"
+            >
+              <span className="w-4 h-[1px] bg-current opacity-55" />
+              <ScrambleText
+                text={tick.label}
+                triggerOnMount
+                delayMs={tick.delay * 1000}
+                durationMs={420}
+                instant={!shouldChoreograph}
+              />
+            </motion.div>
+          ))}
         </div>
 
-        {/* Top Pill Tag */}
-        <div className="relative z-20 max-w-[1740px] w-full mx-auto px-5 md:px-14 pt-8 md:pt-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--stage-border)] bg-[var(--stage-pill)] backdrop-blur-sm px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--stage-ink)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-            Multidisciplinary Designer & Web Developer
+        {/* Top Row: Left Discipline Pill + Right Studio Metric Counter */}
+        <div className="relative z-20 max-w-[1740px] w-full mx-auto px-5 md:px-14 pt-8 md:pt-12 flex items-start justify-between gap-6">
+          <div className="overflow-hidden">
+            <motion.div
+              initial={shouldChoreograph ? { y: "120%", opacity: 0 } : false}
+              animate={{ y: "0%", opacity: 1 }}
+              transition={
+                shouldChoreograph
+                  ? { duration: 0.56, delay: 0.66, ease: [0.16, 1, 0.3, 1] }
+                  : { duration: 0.14 }
+              }
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--stage-border)] bg-[var(--stage-pill)] backdrop-blur-sm px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--stage-ink)]"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+              <ScrambleText
+                text="Multidisciplinary Designer & Web Developer"
+                triggerOnMount
+                delayMs={700}
+                durationMs={480}
+                instant={!shouldChoreograph}
+              />
+            </motion.div>
           </div>
+
+          <motion.div
+            initial={shouldChoreograph ? { opacity: 0, y: 10 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              shouldChoreograph
+                ? { duration: 0.5, delay: 0.26, ease: [0.22, 1, 0.36, 1] }
+                : { duration: 0.14 }
+            }
+            className="hidden md:block text-right select-none"
+          >
+            <div className="type-display font-semibold tracking-[-0.055em] leading-none text-4xl lg:text-5xl text-[var(--stage-ink)]">
+              <OdometerNumber
+                target={7}
+                startFrom={1}
+                padStart={2}
+                suffix="+"
+                triggerOnMount
+                delayMs={260}
+                durationMs={900}
+                instant={!shouldChoreograph}
+              />
+            </div>
+            <div className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--stage-ink-muted)]">
+              <ScrambleText
+                text="CORE DISCIPLINES"
+                triggerOnMount
+                delayMs={420}
+                durationMs={440}
+                instant={!shouldChoreograph}
+              />
+              <span className="block text-[var(--stage-ink)]/80">
+                <ScrambleText
+                  text="IDENTITY · APPAREL · UI/UX · WEBGL"
+                  triggerOnMount
+                  delayMs={520}
+                  durationMs={480}
+                  instant={!shouldChoreograph}
+                />
+              </span>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Center Overlapping Display Headline */}
+        {/* Center Overlapping Display Headline (Masked Upward Wipe) */}
         <div className="relative z-20 max-w-[1740px] w-full mx-auto px-5 md:px-12 my-auto py-6 text-center select-none pointer-events-none">
           <h1 className="type-display font-semibold tracking-[-0.055em] leading-[0.94] text-[3.1rem] sm:text-[5.5rem] lg:text-[7.5rem] xl:text-[8.8rem]">
-            <span className="text-[var(--stage-ink)] block">DESIGN. DEVELOP.</span>
-            <span className="block">
-              <span className="text-[var(--accent)]">CREATE.</span>{" "}
-              <span className="text-[var(--stage-ink)]">IMPACT.</span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={shouldChoreograph ? { y: "115%", opacity: 0 } : false}
+                animate={{ y: "0%", opacity: 1 }}
+                transition={
+                  shouldChoreograph
+                    ? { duration: 0.72, delay: 0.72, ease: [0.16, 1, 0.3, 1] }
+                    : { duration: 0.14 }
+                }
+                className="text-[var(--stage-ink)] block will-change-transform"
+              >
+                DESIGN. DEVELOP.
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={shouldChoreograph ? { y: "115%", opacity: 0 } : false}
+                animate={{ y: "0%", opacity: 1 }}
+                transition={
+                  shouldChoreograph
+                    ? { duration: 0.72, delay: 0.84, ease: [0.16, 1, 0.3, 1] }
+                    : { duration: 0.14 }
+                }
+                className="block will-change-transform"
+              >
+                <span className="text-[var(--accent)]">CREATE.</span>{" "}
+                <span className="text-[var(--stage-ink)]">IMPACT.</span>
+              </motion.span>
             </span>
           </h1>
         </div>
 
         {/* Bottom Row: Exact Avora Copy/CTAs + Interactive 3D Showreel with Frosted Hover Pill */}
         <div className="relative z-20 max-w-[1740px] w-full mx-auto px-5 md:px-14 pb-8 flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8">
-          <div className="space-y-5 max-w-xl">
-            <p className="text-base sm:text-lg text-[var(--stage-ink-muted)] leading-relaxed">
-              I turn ideas into powerful brands, memorable visuals and modern digital experiences.
-              From identity and apparel to UI/UX and fully functional websites.
-            </p>
+          <div className="space-y-4 max-w-xl">
+            <motion.p
+              initial={shouldChoreograph ? { opacity: 0 } : false}
+              animate={{ opacity: 1 }}
+              transition={
+                shouldChoreograph
+                  ? { duration: 0.35, delay: 0.88 }
+                  : { duration: 0.12 }
+              }
+              className="text-base sm:text-lg text-[var(--stage-ink-muted)] leading-relaxed"
+            >
+              <ScrambleText
+                text="I turn ideas into powerful brands, memorable visuals and modern digital experiences. From identity and apparel to UI/UX and fully functional websites."
+                triggerOnMount
+                delayMs={900}
+                durationMs={520}
+                hideUntilStart={shouldChoreograph}
+                instant={!shouldChoreograph}
+                preserveCase
+              />
+            </motion.p>
+
+            {/* Studio Live Time Readout (Enters Early per Reference) */}
+            <motion.div
+              initial={shouldChoreograph ? { opacity: 0, x: -8 } : false}
+              animate={{ opacity: 1, x: 0 }}
+              transition={
+                shouldChoreograph
+                  ? { duration: 0.45, delay: 0.24, ease: [0.22, 1, 0.36, 1] }
+                  : { duration: 0.12 }
+              }
+              className="font-mono text-[10px] uppercase tracking-wider text-[var(--stage-ink-muted)] flex items-center gap-2.5"
+            >
+              <span className="w-3 h-[1px] bg-[var(--accent)]" />
+              <span>OUR TIME {studioClock}</span>
+              <span className="opacity-45">·</span>
+              <span>UTC+5:30 INDIA</span>
+            </motion.div>
 
             <div className="flex flex-wrap items-center gap-3">
               <CoralSlotButton
                 label="Start a Project"
                 onClick={() => scrollToSection("onboarding")}
+                introShellDelay={0.32}
+                introTextDelay={0.94}
+                skipIntro={!shouldChoreograph}
               />
               <CoralSlotButton
                 label="Book a Consultation"
                 variant="silver"
                 onClick={() => scrollToSection("consultation")}
+                introShellDelay={0.4}
+                introTextDelay={1.0}
+                skipIntro={!shouldChoreograph}
               />
-              <button
+              <motion.button
                 type="button"
+                initial={shouldChoreograph ? { opacity: 0 } : false}
+                animate={{ opacity: 1 }}
+                transition={
+                  shouldChoreograph
+                    ? { duration: 0.35, delay: 1.04 }
+                    : { duration: 0.12 }
+                }
                 onClick={() => scrollToSection("consultation")}
                 className="font-mono text-xs text-[var(--stage-ink-muted)] hover:text-[var(--accent)] transition-colors px-2 py-2 cursor-pointer"
               >
-                Not sure what you need? → Let’s talk
-              </button>
+                <ScrambleText
+                  text="Not sure what you need? → Let’s talk"
+                  triggerOnMount
+                  delayMs={1040}
+                  durationMs={420}
+                  instant={!shouldChoreograph}
+                  preserveCase
+                />
+              </motion.button>
             </div>
 
-            <div className="pt-3 border-t border-[var(--stage-border)] flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase text-[var(--stage-ink-muted)]">
-              <div>
+            <div className="relative pt-3 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase text-[var(--stage-ink-muted)]">
+              <motion.div
+                initial={shouldChoreograph ? { scaleX: 0 } : false}
+                animate={{ scaleX: 1 }}
+                transition={
+                  shouldChoreograph
+                    ? { duration: 0.6, delay: 0.94, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 0.12 }
+                }
+                style={{ transformOrigin: "left" }}
+                className="absolute top-0 inset-x-0 h-[1px] bg-[var(--stage-border)]"
+              />
+              <motion.div
+                initial={shouldChoreograph ? { opacity: 0 } : false}
+                animate={{ opacity: 1 }}
+                transition={shouldChoreograph ? { duration: 0.35, delay: 1.0 } : { duration: 0.12 }}
+              >
                 <span className="text-[var(--accent)] mr-2">PHILOSOPHY</span>
-                <span>IDEA → DESIGN → EXPERIENCE → DEVELOPMENT</span>
-              </div>
-              <button
+                <ScrambleText
+                  text="IDEA → DESIGN → EXPERIENCE → DEVELOPMENT"
+                  triggerOnMount
+                  delayMs={1000}
+                  durationMs={460}
+                  instant={!shouldChoreograph}
+                />
+              </motion.div>
+              <motion.button
                 type="button"
+                initial={shouldChoreograph ? { opacity: 0 } : false}
+                animate={{ opacity: 1 }}
+                transition={shouldChoreograph ? { duration: 0.35, delay: 1.06 } : { duration: 0.12 }}
                 onClick={() => scrollToSection("services")}
                 className="inline-flex items-center gap-1.5 text-[var(--stage-ink)] hover:text-[var(--accent)] cursor-pointer"
               >
                 Explore Disciplines <ArrowDown size={13} />
-              </button>
+              </motion.button>
             </div>
           </div>
 
-          {/* Interactive 3D Showreel Card with Frosted Glass Hover Overlay (01:41–01:43) */}
+          {/* Interactive 3D Showreel Card with Masked Unfold + Frosted Glass Hover Overlay */}
           <div className="w-full max-w-[360px]">
-            <div className="flex items-center gap-3 font-mono text-[10px] uppercase text-[var(--stage-ink-muted)] mb-2">
-              <span>THREE.JS WEBGL</span>
+            <motion.div
+              initial={shouldChoreograph ? { opacity: 0 } : false}
+              animate={{ opacity: 1 }}
+              transition={shouldChoreograph ? { duration: 0.38, delay: 0.84 } : { duration: 0.12 }}
+              className="flex items-center gap-3 font-mono text-[10px] uppercase text-[var(--stage-ink-muted)] mb-2"
+            >
+              <ScrambleText
+                text="THREE.JS WEBGL"
+                triggerOnMount
+                delayMs={860}
+                durationMs={400}
+                instant={!shouldChoreograph}
+              />
               <span className="h-[1px] flex-1 bg-[var(--stage-border)]" />
-              <span>INTERACTIVE</span>
-            </div>
-            <button
+              <ScrambleText
+                text="INTERACTIVE"
+                triggerOnMount
+                delayMs={920}
+                durationMs={400}
+                instant={!shouldChoreograph}
+              />
+            </motion.div>
+            <motion.button
               type="button"
+              initial={
+                shouldChoreograph
+                  ? { clipPath: "inset(100% 0% 0% 0% round 16px)", opacity: 0, y: 14 }
+                  : false
+              }
+              animate={{ clipPath: "inset(0% 0% 0% 0% round 16px)", opacity: 1, y: 0 }}
+              transition={
+                shouldChoreograph
+                  ? { duration: 0.65, delay: 0.88, ease: [0.16, 1, 0.3, 1] }
+                  : { duration: 0.14 }
+              }
               onClick={() => scrollToSection("playground")}
               className="group relative w-full h-[196px] rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-br from-[#23272c] via-[#17191d] to-[#0b0c0e] shadow-2xl cursor-pointer block"
             >
@@ -287,7 +527,7 @@ export default function AvoraHomePage() {
                   PLAYGROUND ↗
                 </span>
               </div>
-            </button>
+            </motion.button>
           </div>
         </div>
       </section>
