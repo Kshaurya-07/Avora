@@ -1,10 +1,22 @@
 
 
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { ABOUT_8_STEPS, DISCIPLINES } from "@/data/avoraData";
 import { CoralSlotButton, SwissSectionHeader } from "@/components/MotionPrimitives";
-import { DisciplineVisualFrame } from "@/components/InteractiveStages";
+const LazyDisciplineVisualFrame = lazy(() =>
+  import("@/components/InteractiveStages").then((m) => ({ default: m.DisciplineVisualFrame }))
+);
+const DisciplineVisualFrame = (props: {
+  visualType?: "image" | "uiux" | "webdesign" | "webdev";
+  image: string;
+  alt: string;
+  className?: string;
+}) => (
+  <Suspense fallback={<div className={`rounded-2xl bg-[var(--stage-bg-2)] ${props.className ?? "h-52"}`} aria-hidden="true" />}>
+    <LazyDisciplineVisualFrame {...props} />
+  </Suspense>
+);
 
 export default function AboutAvoraPage() {
   const [stepIdx, setStepIdx] = useState(0);
@@ -100,6 +112,31 @@ export default function AboutAvoraPage() {
               KS — Operating globally across digital space as a remote-first studio atelier focused
               on building brands, apparel, UI/UX, and fullstack digital experiences.
             </p>
+            <p className="text-base text-[var(--stage-ink-muted)] leading-relaxed max-w-2xl">
+              Kumar Shaurya is a second-year B.Tech CSE (AI/ML) student at VIT-AP University and
+              the Design Team Lead of both the Android Club and the Bihar Association at VIT-AP.
+              His live products include VYORA, StorageVault, Jarvis, NEXA, CampusEats and
+              Papervault.
+            </p>
+            <div className="flex flex-wrap gap-2 font-mono text-[11px] uppercase">
+              {[
+                "Design Team Lead · Android Club, VIT-AP",
+                "Design Team Lead · Bihar Association, VIT-AP",
+                "B.Tech CSE (AI/ML) · VIT-AP",
+              ].map((role) => (
+                <span
+                  key={role}
+                  className="rounded-full border border-[var(--stage-border)] bg-[var(--stage-pill)] px-3 py-1.5 text-[var(--stage-ink)]"
+                >
+                  {role}
+                </span>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-5 font-mono text-xs uppercase">
+              <a href="https://github.com/Kshaurya-07" target="_blank" rel="noreferrer" className="text-[var(--accent)] hover:opacity-75">GitHub →</a>
+              <a href="https://www.linkedin.com/in/kumar-shaurya-a404b0271" target="_blank" rel="noreferrer" className="text-[var(--accent)] hover:opacity-75">LinkedIn →</a>
+              <a href="https://www.instagram.com/_.shau_rya._/" target="_blank" rel="noreferrer" className="text-[var(--accent)] hover:opacity-75">Instagram →</a>
+            </div>
             <div className="flex flex-wrap gap-3">
               <CoralSlotButton label="Email AVORA ↗" href="mailto:kshaurya0708@gmail.com" />
               <CoralSlotButton label="Start a Project" href="/#onboarding" variant="silver" />

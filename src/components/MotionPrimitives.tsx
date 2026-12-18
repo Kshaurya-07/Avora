@@ -4,8 +4,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AnimatePresence, motion, useInView, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-const SCRAMBLE_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\~&@";
-const SCRAMBLE_LOWER = "abcdefghijklmnopqrstuvwxyz0123456789/\\~&";
 
 interface PageIntroContextValue {
   introEnabled: boolean;
@@ -77,8 +75,8 @@ export function PageIntroProvider({
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    const pillTimer = window.setTimeout(() => setShowSkipPill(false), 580);
-    const curtainTimer = window.setTimeout(() => setCurtainVisible(false), 740);
+    const pillTimer = window.setTimeout(() => setShowSkipPill(false), 900);
+    const curtainTimer = window.setTimeout(() => setCurtainVisible(false), 1100);
     const doneTimer = window.setTimeout(() => setIntroActive(false), 1650);
 
     return () => {
@@ -111,8 +109,8 @@ export function PageIntroProvider({
             initial={{ opacity: 1 }}
             animate={{ opacity: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.54, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[65] bg-[#07080a] pointer-events-none"
+            transition={{ duration: 0.9, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[65] bg-[var(--stage-bg)] pointer-events-none"
           />
         )}
       </AnimatePresence>
@@ -121,29 +119,6 @@ export function PageIntroProvider({
       <AnimatePresence>
         {showSkipPill && !introSkipped && (
           <>
-            <motion.div
-              key="avora-entry-dots"
-              aria-hidden="true"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 1, 0.9, 0] }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.52, ease: "easeOut" }}
-              className="fixed top-4 left-1/2 -translate-x-1/2 z-[72] flex items-center gap-16 pointer-events-none"
-            >
-              <motion.span
-                initial={{ x: -36, scale: 0.6 }}
-                animate={{ x: 0, scale: 1 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="w-1.5 h-1.5 rounded-full bg-white/90"
-              />
-              <motion.span
-                initial={{ x: 36, scale: 0.6 }}
-                animate={{ x: 0, scale: 1 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"
-              />
-            </motion.div>
-
             <motion.button
               key="avora-skip-pill"
               type="button"
@@ -170,10 +145,9 @@ export function ScrambleText({
   className = "",
   triggerOnMount = false,
   delayMs = 0,
-  durationMs = 500,
+  durationMs = 700,
   hideUntilStart = false,
   instant = false,
-  preserveCase = false,
 }: {
   text: string;
   className?: string;
@@ -184,60 +158,31 @@ export function ScrambleText({
   instant?: boolean;
   preserveCase?: boolean;
 }) {
+  // Smooth staged reveal (formerly a random-character scramble, which read as
+  // a glitch). Same API, but the real text simply fades and rises into place:
+  // transform/opacity only, no character swapping, no layout shift.
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const active = triggerOnMount || inView;
-  const [started, setStarted] = useState(!hideUntilStart || instant);
-  const [display, setDisplay] = useState(text);
-
-  useEffect(() => {
-    if (instant) {
-      setStarted(true);
-      setDisplay(text);
-      return;
-    }
-    if (!active) return;
-
-    let timerId = 0;
-    const delayTimer = window.setTimeout(() => {
-      setStarted(true);
-      let frame = 0;
-      const intervalMs = 26;
-      const totalFrames = Math.max(8, Math.round(durationMs / intervalMs));
-      timerId = window.setInterval(() => {
-        frame += 1;
-        const progress = frame / totalFrames;
-        const next = text
-          .split("")
-          .map((ch, idx) => {
-            if (ch === " " || ch === "→" || ch === "↗" || ch === "." || ch === ",") return ch;
-            if (idx / text.length < progress) return ch;
-            const pool =
-              preserveCase && ch >= "a" && ch <= "z" ? SCRAMBLE_LOWER : SCRAMBLE_UPPER;
-            return pool[Math.floor(Math.random() * pool.length)];
-          })
-          .join("");
-        setDisplay(next);
-        if (frame >= totalFrames) {
-          window.clearInterval(timerId);
-          setDisplay(text);
-        }
-      }, intervalMs);
-    }, Math.max(0, delayMs));
-
-    return () => {
-      window.clearTimeout(delayTimer);
-      if (timerId) window.clearInterval(timerId);
-    };
-  }, [active, text, delayMs, durationMs, instant, preserveCase]);
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const showInstant = instant || reducedMotion;
 
   return (
-    <span
+    <motion.span
       ref={ref}
-      className={`${className} ${hideUntilStart && !started ? "opacity-0" : "opacity-100"} transition-opacity duration-150`}
+      initial={showInstant ? false : { opacity: 0, y: hideUntilStart ? 10 : 8 }}
+      animate={showInstant || active ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+      transition={{
+        duration: Math.max(0.55, durationMs / 1000),
+        delay: showInstant ? 0 : Math.max(0, delayMs) / 1000,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className={`inline-block will-change-transform ${className}`}
     >
-      {instant ? text : display}
-    </span>
+      {text}
+    </motion.span>
   );
 }
 
@@ -255,26 +200,22 @@ export function SplitBlurHeading({
   return (
     <h3 ref={ref} className={className}>
       {words.map((word, wi) => (
-        <span key={`${word}-${wi}`} className="inline-block mr-[0.26em] whitespace-nowrap">
-          {word.split("").map((char, ci) => (
-            <motion.span
-              key={`${char}-${ci}`}
-              initial={{ opacity: 0, filter: "blur(10px)", y: 14 }}
-              animate={
-                inView
-                  ? { opacity: 1, filter: "blur(0px)", y: 0 }
-                  : { opacity: 0, filter: "blur(10px)", y: 14 }
-              }
-              transition={{
-                duration: 0.48,
-                delay: (wi * 3 + ci) * 0.016,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="inline-block"
-            >
-              {char}
-            </motion.span>
-          ))}
+        <span
+          key={`${word}-${wi}`}
+          className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] mr-[0.26em] whitespace-nowrap"
+        >
+          <motion.span
+            initial={{ opacity: 0, y: "70%" }}
+            animate={inView ? { opacity: 1, y: "0%" } : { opacity: 0, y: "70%" }}
+            transition={{
+              duration: 0.85,
+              delay: wi * 0.07,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="inline-block will-change-transform"
+          >
+            {word}
+          </motion.span>
         </span>
       ))}
     </h3>
@@ -408,7 +349,7 @@ export function OdometerNumber({
 
       function tick(now: number) {
         const elapsed = Math.min(1, (now - startTime) / durationMs);
-        const eased = 1 - Math.pow(1 - elapsed, 3);
+        const eased = elapsed >= 1 ? 1 : 1 - Math.pow(2, -10 * elapsed);
         const current = Math.round(startFrom + (target - startFrom) * eased);
         setVal(current);
         if (elapsed < 1) {
@@ -600,7 +541,7 @@ export function CoralSlotButton({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={
           hasIntro
-            ? { duration: 0.42, delay: introShellDelay, ease: [0.16, 1, 0.3, 1] }
+            ? { duration: 0.8, delay: introShellDelay, ease: [0.22, 1, 0.36, 1] }
             : { duration: 0.14 }
         }
         onClick={(e) => {
@@ -624,7 +565,7 @@ export function CoralSlotButton({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={
         hasIntro
-          ? { duration: 0.42, delay: introShellDelay, ease: [0.16, 1, 0.3, 1] }
+          ? { duration: 0.8, delay: introShellDelay, ease: [0.22, 1, 0.36, 1] }
           : { duration: 0.14 }
       }
       onClick={onClick}

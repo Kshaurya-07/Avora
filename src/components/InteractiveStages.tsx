@@ -820,6 +820,7 @@ export function ConsultationWizard({
                             type="text"
                             value={brandName}
                             onChange={(e) => setBrandName(e.target.value)}
+                            aria-label="Brand / Studio Name"
                             placeholder="Brand / Studio Name"
                             className="rounded-xl border border-black/12 bg-[var(--surface-light)] px-4 py-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                           />
@@ -827,6 +828,7 @@ export function ConsultationWizard({
                             type="text"
                             value={industry}
                             onChange={(e) => setIndustry(e.target.value)}
+                            aria-label="Industry (e.g. Fashion, Tech, Architecture)"
                             placeholder="Industry (e.g. Fashion, Tech, Architecture)"
                             className="rounded-xl border border-black/12 bg-[var(--surface-light)] px-4 py-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                           />
@@ -852,6 +854,7 @@ export function ConsultationWizard({
                             type="text"
                             value={brandName}
                             onChange={(e) => setBrandName(e.target.value)}
+                            aria-label="Company / Brand"
                             placeholder="Company / Brand"
                             className="w-full rounded-xl border border-black/12 bg-[var(--surface-light)] px-4 py-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                           />
@@ -864,6 +867,7 @@ export function ConsultationWizard({
                             type="text"
                             value={industry}
                             onChange={(e) => setIndustry(e.target.value)}
+                            aria-label="e.g. Luxury Retail, SaaS, Hospitality"
                             placeholder="e.g. Luxury Retail, SaaS, Hospitality"
                             className="w-full rounded-xl border border-black/12 bg-[var(--surface-light)] px-4 py-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                           />
@@ -877,6 +881,7 @@ export function ConsultationWizard({
                           rows={3}
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
+                          aria-label="Who is this brand for? What's the core narrative?"
                           placeholder="Who is this brand for? What's the core narrative?"
                           className="w-full rounded-xl border border-black/12 bg-[var(--surface-light)] px-4 py-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                         />
@@ -927,6 +932,7 @@ export function ConsultationWizard({
                           rows={3}
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
+                          aria-label="Describe what the product does and who will use it..."
                           placeholder="Describe what the product does and who will use it..."
                           className="w-full rounded-xl border border-black/12 bg-[var(--surface-light)] px-4 py-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                         />
@@ -950,6 +956,7 @@ export function ConsultationWizard({
                           type="text"
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
+                          aria-label="e.g. Elevate brand prestige, convert visitors, launch new venture"
                           placeholder="e.g. Elevate brand prestige, convert visitors, launch new venture"
                           className="w-full rounded-xl border border-black/12 bg-[var(--surface-light)] px-4 py-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                         />
@@ -1050,6 +1057,7 @@ export function ConsultationWizard({
                         setClientName(e.target.value);
                         setConsultError("");
                       }}
+                      aria-label="Full Name"
                       placeholder="Full Name"
                       className="rounded-xl border border-black/12 bg-[var(--surface-light)] px-4 py-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                     />
@@ -1060,6 +1068,7 @@ export function ConsultationWizard({
                         setClientEmail(e.target.value);
                         setConsultError("");
                       }}
+                      aria-label="Email Address"
                       placeholder="Email Address"
                       className="rounded-xl border border-black/12 bg-[var(--surface-light)] px-4 py-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                     />
@@ -1082,6 +1091,7 @@ export function ConsultationWizard({
                           setClientPhone(e.target.value);
                           setConsultError("");
                         }}
+                        aria-label="Phone Number"
                         placeholder="Phone Number"
                         className="w-full bg-transparent px-3 py-3 text-sm text-[var(--ink)] focus:outline-none"
                       />
@@ -1117,7 +1127,7 @@ export function ConsultationWizard({
                     label={consultSending ? "Sending Request..." : activeConfig.cta.replace(" ↗", "")}
                     onClick={async () => {
                       if (consultSending) return;
-                      if (!clientName.trim() || !clientEmail.trim() || !clientPhone.trim()) {
+                      if (!clientName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail.trim()) || clientPhone.replace(/\D/g, "").length < 7) {
                         setConsultError("Please enter your name, valid email, and phone number.");
                         return;
                       }
@@ -1315,6 +1325,7 @@ export function ProjectOnboardingWizard() {
                 rows={4}
                 value={briefNote}
                 onChange={(e) => setBriefNote(e.target.value)}
+                aria-label="Share summary, goals, or references..."
                 placeholder="Share summary, goals, or references..."
                 className="w-full rounded-xl bg-[var(--stage-bg-2)] border border-[var(--stage-border)] p-4 text-sm text-[var(--stage-ink)] placeholder:text-[var(--stage-ink-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
@@ -1334,6 +1345,7 @@ export function ProjectOnboardingWizard() {
                     setOnboardName(e.target.value);
                     setOnboardError("");
                   }}
+                  aria-label="Julian Thorne"
                   placeholder="Julian Thorne"
                   className="rounded-xl bg-[var(--stage-bg-2)] border border-[var(--stage-border)] px-4 py-3 text-sm text-[var(--stage-ink)] placeholder:text-[var(--stage-ink-muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
@@ -1344,6 +1356,7 @@ export function ProjectOnboardingWizard() {
                     setOnboardEmail(e.target.value);
                     setOnboardError("");
                   }}
+                  aria-label="julian@atelier.com"
                   placeholder="julian@atelier.com"
                   className="rounded-xl bg-[var(--stage-bg-2)] border border-[var(--stage-border)] px-4 py-3 text-sm text-[var(--stage-ink)] placeholder:text-[var(--stage-ink-muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
@@ -1370,6 +1383,7 @@ export function ProjectOnboardingWizard() {
                       setOnboardPhone(e.target.value);
                       setOnboardError("");
                     }}
+                    aria-label="Phone Number"
                     placeholder="Phone Number"
                     className="w-full bg-transparent px-3 py-3 text-sm text-[var(--stage-ink)] placeholder:text-[var(--stage-ink-muted)] focus:outline-none"
                   />
@@ -1378,6 +1392,7 @@ export function ProjectOnboardingWizard() {
                   type="text"
                   value={onboardCompany}
                   onChange={(e) => setOnboardCompany(e.target.value)}
+                  aria-label="Atelier Thorne Ltd (Optional)"
                   placeholder="Atelier Thorne Ltd (Optional)"
                   className="rounded-xl bg-[var(--stage-bg-2)] border border-[var(--stage-border)] px-4 py-3 text-sm text-[var(--stage-ink)] placeholder:text-[var(--stage-ink-muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
@@ -1411,7 +1426,7 @@ export function ProjectOnboardingWizard() {
                 label={onboardSending ? "Sending Brief..." : "SEND PROJECT BRIEF ↗"}
                 onClick={async () => {
                   if (onboardSending) return;
-                  if (!onboardName.trim() || !onboardEmail.trim() || !onboardPhone.trim()) {
+                  if (!onboardName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(onboardEmail.trim()) || onboardPhone.replace(/\D/g, "").length < 7) {
                     setOnboardError("Please provide your name, valid email, and phone number.");
                     return;
                   }

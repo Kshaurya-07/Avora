@@ -22,7 +22,7 @@ export const App: React.FC = () => {
     if (hash) {
       setTimeout(() => scrollToSection(hash), 80);
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
   };
 

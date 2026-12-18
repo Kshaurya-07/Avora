@@ -607,7 +607,7 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     name: "Jarvis",
     category: "AI Assistant · PWA",
     description:
-      "A voice-first personal AI companion that runs across phone, laptop and tablet, with connectors, reminders and device controls.",
+      "A voice-first personal AI companion in active development, running across phone, laptop and tablet with connectors, reminders and device controls.",
     stack: ["Python", "FastAPI", "Gemini AI", "PWA"],
     liveUrl: "https://jarvis-kumar-shaurya.vercel.app/",
     repoUrl: "https://github.com/Kshaurya-07/Jarvis",
@@ -631,5 +631,15 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     stack: ["Web App", "UI/UX", "Product Design"],
     liveUrl: "https://campus-eats-plum.vercel.app",
     repoUrl: "https://github.com/Kshaurya-07/CampusEats",
+  },
+  {
+    id: "papervault",
+    name: "Papervault",
+    category: "EdTech · Campus Portal",
+    description:
+      "A VIT-AP question papers and notes portal with crowdsourced papers, admin-verified notes and AI analysis, built with Kunal Ugale.",
+    stack: ["React", "Vite", "Firebase", "Three.js"],
+    liveUrl: "https://kunal4060.github.io/papervault/",
+    repoUrl: "https://github.com/kunal4060/papervault",
   },
 ];

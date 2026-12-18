@@ -186,40 +186,43 @@ export default function AvoraHomePage() {
       ================================================================= */}
       <section
         id="hero"
-        className="relative min-h-screen w-full bg-[var(--stage-bg)] overflow-hidden pt-[60px] flex flex-col justify-between transition-colors duration-200"
+        className="relative min-h-[100svh] w-full bg-[var(--stage-bg)] overflow-x-clip pt-[60px] flex flex-col justify-between"
       >
         <motion.div
           initial={shouldChoreograph ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
-          transition={shouldChoreograph ? { duration: 0.75, delay: 0.16 } : { duration: 0.12 }}
-          className="absolute inset-0 tex-halftone-dark pointer-events-none z-10"
+          transition={shouldChoreograph ? { duration: 1.1, delay: 0.25, ease: [0.22, 1, 0.36, 1] } : { duration: 0.12 }}
+          className="absolute inset-0 tex-halftone-dark pointer-events-none z-[2] opacity-60"
         />
 
         {/* Three.js Ambient Spatial Prism & Particles */}
         <motion.div
           initial={shouldChoreograph ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
-          transition={shouldChoreograph ? { duration: 0.85, delay: 0.2 } : { duration: 0.12 }}
-          className="absolute inset-0 z-0 pointer-events-none"
+          transition={shouldChoreograph ? { duration: 1.2, delay: 0.15, ease: [0.22, 1, 0.36, 1] } : { duration: 0.12 }}
+          className="absolute inset-0 z-[1] pointer-events-none"
         >
           <HeroAmbientPrismCanvas className="w-full h-full" />
         </motion.div>
 
         {/* Centerpiece Editorial Portrait */}
-        <div className="absolute inset-0 z-0 flex items-end justify-center pointer-events-none">
+        <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
           <motion.img
             src="/images/hero-editorial.jpg"
-            alt="AVORA Editorial Portrait"
-            initial={shouldChoreograph ? { opacity: 0, scale: 1.09 } : false}
-            animate={{ opacity: 0.85, scale: 1 }}
+            alt=""
+            initial={shouldChoreograph ? { opacity: 0, scale: 1.06 } : false}
+            animate={{ opacity: 0.9, scale: 1 }}
             transition={
               shouldChoreograph
-                ? { duration: 0.92, delay: 0.08, ease: [0.16, 1, 0.3, 1] }
+                ? { duration: 1.5, delay: 0, ease: [0.22, 1, 0.36, 1] }
                 : { duration: 0.14 }
             }
-            className="w-full max-w-[1150px] h-full object-cover object-center will-change-transform"
+            className="absolute inset-0 w-full h-full object-cover object-center will-change-transform"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--stage-bg)] via-[var(--stage-bg)]/25 to-[var(--stage-bg)]/55" />
+          {/* Readability scrims: darker at top (nav/pill) and bottom (copy/CTAs),
+              clear through the middle so the graphic stays full-screen. */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[var(--stage-bg)]/70 via-transparent to-[var(--stage-bg)]/85" />
+          <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[var(--stage-bg)]/80 to-transparent" />
         </div>
 
         {/* Left Margin Coordinate Ticks (Positioned cleanly between Top Pill and Bio Copy) */}
@@ -260,17 +263,17 @@ export default function AvoraHomePage() {
               animate={{ y: "0%", opacity: 1 }}
               transition={
                 shouldChoreograph
-                  ? { duration: 0.56, delay: 0.66, ease: [0.16, 1, 0.3, 1] }
+                  ? { duration: 0.9, delay: 0.7, ease: [0.22, 1, 0.36, 1] }
                   : { duration: 0.14 }
               }
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--stage-border)] bg-[var(--stage-pill)] backdrop-blur-sm px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--stage-ink)]"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--stage-border)] bg-[var(--stage-pill)] backdrop-blur-sm px-4 py-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--stage-ink)]"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
               <ScrambleText
                 text="Multidisciplinary Designer & Web Developer"
                 triggerOnMount
-                delayMs={700}
-                durationMs={480}
+                delayMs={780}
+                durationMs={700}
                 instant={!shouldChoreograph}
               />
             </motion.div>
@@ -281,7 +284,7 @@ export default function AvoraHomePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={
               shouldChoreograph
-                ? { duration: 0.5, delay: 0.26, ease: [0.22, 1, 0.36, 1] }
+                ? { duration: 0.9, delay: 0.8, ease: [0.22, 1, 0.36, 1] }
                 : { duration: 0.14 }
             }
             className="hidden md:block text-right select-none"
@@ -289,12 +292,12 @@ export default function AvoraHomePage() {
             <div className="type-display font-semibold tracking-[-0.055em] leading-none text-4xl lg:text-5xl text-[var(--stage-ink)]">
               <OdometerNumber
                 target={7}
-                startFrom={1}
+                startFrom={0}
                 padStart={2}
                 suffix="+"
                 triggerOnMount
-                delayMs={260}
-                durationMs={900}
+                delayMs={850}
+                durationMs={1400}
                 instant={!shouldChoreograph}
               />
             </div>
@@ -302,16 +305,16 @@ export default function AvoraHomePage() {
               <ScrambleText
                 text="CORE DISCIPLINES"
                 triggerOnMount
-                delayMs={420}
-                durationMs={440}
+                delayMs={950}
+                durationMs={700}
                 instant={!shouldChoreograph}
               />
               <span className="block text-[var(--stage-ink)]/80">
                 <ScrambleText
                   text="IDENTITY · APPAREL · UI/UX · WEBGL"
                   triggerOnMount
-                  delayMs={520}
-                  durationMs={480}
+                  delayMs={1020}
+                  durationMs={700}
                   instant={!shouldChoreograph}
                 />
               </span>
@@ -320,15 +323,15 @@ export default function AvoraHomePage() {
         </div>
 
         {/* Center Overlapping Display Headline (Masked Upward Wipe) */}
-        <div className="relative z-20 max-w-[1740px] w-full mx-auto px-5 md:px-12 my-auto py-6 text-center select-none pointer-events-none">
-          <h1 className="type-display font-semibold tracking-[-0.055em] leading-[0.94] text-[3.1rem] sm:text-[5.5rem] lg:text-[7.5rem] xl:text-[8.8rem]">
+        <div className="relative z-20 max-w-[1740px] w-full mx-auto px-5 md:px-12 my-auto py-10 sm:py-12 text-center select-none pointer-events-none">
+          <h1 className="type-display font-semibold tracking-[-0.055em] leading-[0.98] text-[clamp(2.35rem,10.5vw,3.4rem)] sm:text-[5.5rem] lg:text-[7.5rem] xl:text-[8.8rem]">
             <span className="block overflow-hidden">
               <motion.span
                 initial={shouldChoreograph ? { y: "115%", opacity: 0 } : false}
                 animate={{ y: "0%", opacity: 1 }}
                 transition={
                   shouldChoreograph
-                    ? { duration: 0.72, delay: 0.72, ease: [0.16, 1, 0.3, 1] }
+                    ? { duration: 1.05, delay: 0.38, ease: [0.22, 1, 0.36, 1] }
                     : { duration: 0.14 }
                 }
                 className="text-[var(--stage-ink)] block will-change-transform"
@@ -342,7 +345,7 @@ export default function AvoraHomePage() {
                 animate={{ y: "0%", opacity: 1 }}
                 transition={
                   shouldChoreograph
-                    ? { duration: 0.72, delay: 0.84, ease: [0.16, 1, 0.3, 1] }
+                    ? { duration: 1.05, delay: 0.5, ease: [0.22, 1, 0.36, 1] }
                     : { duration: 0.14 }
                 }
                 className="block will-change-transform"
@@ -358,11 +361,11 @@ export default function AvoraHomePage() {
         <div className="relative z-20 max-w-[1740px] w-full mx-auto px-5 md:px-14 pb-8 flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8">
           <div className="space-y-4 max-w-xl">
             <motion.p
-              initial={shouldChoreograph ? { opacity: 0 } : false}
-              animate={{ opacity: 1 }}
+              initial={shouldChoreograph ? { opacity: 0, y: 16 } : false}
+              animate={{ opacity: 1, y: 0 }}
               transition={
                 shouldChoreograph
-                  ? { duration: 0.35, delay: 0.88 }
+                  ? { duration: 0.9, delay: 0.95, ease: [0.22, 1, 0.36, 1] }
                   : { duration: 0.12 }
               }
               className="text-base sm:text-lg text-[var(--stage-ink-muted)] leading-relaxed"
@@ -370,8 +373,8 @@ export default function AvoraHomePage() {
               <ScrambleText
                 text="I turn ideas into powerful brands, memorable visuals and modern digital experiences. From identity and apparel to UI/UX and fully functional websites."
                 triggerOnMount
-                delayMs={900}
-                durationMs={520}
+                delayMs={1000}
+                durationMs={800}
                 hideUntilStart={shouldChoreograph}
                 instant={!shouldChoreograph}
                 preserveCase
@@ -587,15 +590,27 @@ export default function AvoraHomePage() {
           <div
             key={proj.id}
             data-cursor-label="OPEN LIVE STAGE"
+            role="button"
+            tabIndex={0}
+            aria-label={`Open ${proj.title} stage`}
             onClick={() => {
               const found = DISCIPLINES.find((d) => d.id === proj.disciplineId);
               if (found) setStageDiscipline(found);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                const found = DISCIPLINES.find((d) => d.id === proj.disciplineId);
+                if (found) setStageDiscipline(found);
+              }
             }}
             className="relative h-[90vh] min-h-[580px] w-full overflow-hidden border-b border-[var(--stage-border)] cursor-pointer group"
           >
             <img
               src={proj.image}
               alt={proj.title}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] brightness-90"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/45" />
